@@ -1,0 +1,90 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Usuarios";
+}
+
+<h1>Usuarios</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Nuevo usuario
+    </a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre completo</th>
+                <th>Nombre de usuario</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Fecha de registro</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.IdUsuario</td>
+                    <td>@item.NombreCompleto</td>
+                    <td>@item.NombreUsuario</td>
+                    <td>@item.Rol?.Nombre</td>
+                    <td>
+                        @if (item.Estado)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactivo</span>
+                        }
+                    </td>
+                    <td>
+                        @item.FechaRegistro.ToString("dd/MM/yyyy")
+                    </td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@item.IdUsuario"
+                           class="btn btn-warning btn-sm">
+                            Editar
+                        </a>
+
+                        <a asp-action="Details"
+                           asp-route-id="@item.IdUsuario"
+                           class="btn btn-info btn-sm">
+                            Detalles
+                        </a>
+
+                        @if (item.Estado)
+                        {
+                            <a asp-action="Delete"
+                               asp-route-id="@item.IdUsuario"
+                               class="btn btn-danger btn-sm">
+                                Desactivar
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

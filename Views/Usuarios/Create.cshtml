@@ -1,0 +1,57 @@
+﻿@model ConfeccionesYarely.ViewModels.UsuarioCreateViewModel
+
+@{
+    ViewData["Title"] = "Registrar usuario";
+}
+
+<h1>Registrar usuario</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <partial name="_Form" model="Model" />
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password"
+                       class="form-control"
+                       autocomplete="new-password" />
+                <span asp-validation-for="Password"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmarPassword"
+                       class="form-label"></label>
+                <input asp-for="ConfirmarPassword"
+                       class="form-control"
+                       autocomplete="new-password" />
+                <span asp-validation-for="ConfirmarPassword"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    Registrar
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Volver
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

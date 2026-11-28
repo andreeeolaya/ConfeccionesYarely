@@ -1,0 +1,73 @@
+﻿@model ConfeccionesYarely.Models.Usuario
+
+@{
+    ViewData["Title"] = "Desactivar usuario";
+}
+
+<h1>Desactivar usuario</h1>
+
+<div class="alert alert-warning">
+    ¿Está seguro de que desea desactivar este usuario?
+    El registro se conservará, pero el usuario no podrá
+    iniciar sesión una vez aplicada la autenticación.
+</div>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">
+        ID
+    </dt>
+    <dd class="col-sm-9">
+        @Model.IdUsuario
+    </dd>
+
+    <dt class="col-sm-3">
+        Nombre completo
+    </dt>
+    <dd class="col-sm-9">
+        @Model.NombreCompleto
+    </dd>
+
+    <dt class="col-sm-3">
+        Nombre de usuario
+    </dt>
+    <dd class="col-sm-9">
+        @Model.NombreUsuario
+    </dd>
+
+    <dt class="col-sm-3">
+        Rol
+    </dt>
+    <dd class="col-sm-9">
+        @Model.Rol?.Nombre
+    </dd>
+
+    <dt class="col-sm-3">
+        Estado
+    </dt>
+    <dd class="col-sm-9">
+        @if (Model.Estado)
+        {
+            <span class="badge bg-success">Activo</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Inactivo</span>
+        }
+    </dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+
+    <input type="hidden" name="id" value="@Model.IdUsuario" />
+
+    <button type="submit" class="btn btn-danger">
+        Desactivar
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancelar
+    </a>
+
+</form>

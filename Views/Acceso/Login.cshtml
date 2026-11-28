@@ -1,0 +1,73 @@
+﻿@model ConfeccionesYarely.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h2 class="text-center mb-2">
+                    Confecciones Yarely
+                </h2>
+
+                <p class="text-center text-muted mb-4">
+                    Iniciar sesión
+                </p>
+
+                <form asp-controller="Acceso"
+                      asp-action="Login"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NombreUsuario"
+                               class="form-label"></label>
+
+                        <input asp-for="NombreUsuario"
+                               class="form-control"
+                               autocomplete="username"
+                               placeholder="Ingrese su usuario" />
+
+                        <span asp-validation-for="NombreUsuario"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password"
+                               class="form-label"></label>
+
+                        <input asp-for="Password"
+                               class="form-control"
+                               autocomplete="current-password"
+                               placeholder="Ingrese su contraseña" />
+
+                        <span asp-validation-for="Password"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Iniciar sesión
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

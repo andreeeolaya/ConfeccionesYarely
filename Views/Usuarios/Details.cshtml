@@ -1,0 +1,72 @@
+﻿@model ConfeccionesYarely.Models.Usuario
+
+@{
+    ViewData["Title"] = "Detalles del usuario";
+}
+
+<h1>Detalles del usuario</h1>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">
+        ID
+    </dt>
+    <dd class="col-sm-9">
+        @Model.IdUsuario
+    </dd>
+
+    <dt class="col-sm-3">
+        Nombre completo
+    </dt>
+    <dd class="col-sm-9">
+        @Model.NombreCompleto
+    </dd>
+
+    <dt class="col-sm-3">
+        Nombre de usuario
+    </dt>
+    <dd class="col-sm-9">
+        @Model.NombreUsuario
+    </dd>
+
+    <dt class="col-sm-3">
+        Rol
+    </dt>
+    <dd class="col-sm-9">
+        @Model.Rol?.Nombre
+    </dd>
+
+    <dt class="col-sm-3">
+        Estado
+    </dt>
+    <dd class="col-sm-9">
+        @if (Model.Estado)
+        {
+            <span class="badge bg-success">Activo</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Inactivo</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">
+        Fecha de registro
+    </dt>
+    <dd class="col-sm-9">
+        @Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+    </dd>
+</dl>
+
+<div>
+    <a asp-action="Edit"
+       asp-route-id="@Model.IdUsuario"
+       class="btn btn-warning">
+        Editar
+    </a>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Volver
+    </a>
+</div>

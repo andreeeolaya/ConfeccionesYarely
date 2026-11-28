@@ -1,0 +1,33 @@
+﻿@model ConfeccionesYarely.ViewModels.UsuarioBaseViewModel
+
+<div class="mb-3">
+    <label asp-for="NombreCompleto" class="form-label"></label>
+    <input asp-for="NombreCompleto" class="form-control" />
+    <span asp-validation-for="NombreCompleto"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="NombreUsuario" class="form-label"></label>
+    <input asp-for="NombreUsuario" class="form-control" />
+    <span asp-validation-for="NombreUsuario"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="IdRol" class="form-label"></label>
+    <select asp-for="IdRol"
+            class="form-select"
+            asp-items="ViewBag.IdRol">
+        <option value="">Seleccione un rol</option>
+    </select>
+    <span asp-validation-for="IdRol"
+          class="text-danger"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="Estado" class="form-check-input" />
+    <label asp-for="Estado" class="form-check-label">
+        Usuario activo
+    </label>
+</div>
