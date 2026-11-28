@@ -172,6 +172,53 @@ namespace ConfeccionesYarely.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ConfeccionesYarely.Models.DetallePedido", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ColorId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DiseñoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PedidoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("PrendaId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("TallaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ColorId");
+
+                    b.HasIndex("DiseñoId");
+
+                    b.HasIndex("PedidoId");
+
+                    b.HasIndex("PrendaId");
+
+                    b.HasIndex("TallaId");
+
+                    b.ToTable("DetallesPedido");
+                });
+
             modelBuilder.Entity("ConfeccionesYarely.Models.Diseño", b =>
                 {
                     b.Property<int>("Id")
@@ -208,6 +255,45 @@ namespace ConfeccionesYarely.Migrations
                         {
                             t.HasCheckConstraint("CK_Diseño_Nombre", "LEN(LTRIM(RTRIM([Nombre]))) > 0");
                         });
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Pedido", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Adelanto")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ClienteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime>("FechaEntrega")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId");
+
+                    b.ToTable("Pedidos");
                 });
 
             modelBuilder.Entity("ConfeccionesYarely.Models.Prenda", b =>
@@ -387,6 +473,58 @@ namespace ConfeccionesYarely.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("ConfeccionesYarely.Models.DetallePedido", b =>
+                {
+                    b.HasOne("ConfeccionesYarely.Models.Color", "Color")
+                        .WithMany()
+                        .HasForeignKey("ColorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ConfeccionesYarely.Models.Diseño", "Diseño")
+                        .WithMany()
+                        .HasForeignKey("DiseñoId");
+
+                    b.HasOne("ConfeccionesYarely.Models.Pedido", "Pedido")
+                        .WithMany("Detalles")
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ConfeccionesYarely.Models.Prenda", "Prenda")
+                        .WithMany()
+                        .HasForeignKey("PrendaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ConfeccionesYarely.Models.Talla", "Talla")
+                        .WithMany()
+                        .HasForeignKey("TallaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Color");
+
+                    b.Navigation("Diseño");
+
+                    b.Navigation("Pedido");
+
+                    b.Navigation("Prenda");
+
+                    b.Navigation("Talla");
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Pedido", b =>
+                {
+                    b.HasOne("ConfeccionesYarely.Models.Cliente", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cliente");
+                });
+
             modelBuilder.Entity("ConfeccionesYarely.Models.Prenda", b =>
                 {
                     b.HasOne("ConfeccionesYarely.Models.CategoriaPrenda", "CategoriaPrenda")
@@ -407,6 +545,11 @@ namespace ConfeccionesYarely.Migrations
                         .IsRequired();
 
                     b.Navigation("Rol");
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Pedido", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 #pragma warning restore 612, 618
         }

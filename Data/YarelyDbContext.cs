@@ -22,6 +22,9 @@ namespace ConfeccionesYarely.Data
         public DbSet<Talla> Tallas { get; set; }
         public DbSet<Color> Colores { get; set; }
 
+        public DbSet<Pedido> Pedidos { get; set; }
+        public DbSet<DetallePedido> DetallesPedido { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

@@ -1,0 +1,73 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.Pedido>
+
+@{
+    ViewData["Title"] = "Pedidos";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Pedidos</h2>
+        <a asp-action="Create" class="btn btn-dark">Nuevo pedido</a>
+    </div>
+
+    <form method="get" asp-action="Index" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar por cliente, estado u observación..." />
+        </div>
+        <div class="col-md-3">
+            <select name="estado" asp-items="ViewBag.EstadosFiltro" class="form-select">
+                <option value="">-- Todos los estados --</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-dark">Filtrar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Entrega</th>
+                    <th>Estado</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Adelanto</th>
+                    <th class="text-end">Saldo</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-3">No hay pedidos registrados.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var saldo = item.Total - item.Adelanto;
+                        <tr>
+                            <td>#@item.Id</td>
+                            <td>@(item.Cliente?.Nombre ?? "-")</td>
+                            <td>@item.FechaEntrega.ToString("dd/MM/yyyy")</td>
+                            <td><span class="badge bg-dark">@item.Estado</span></td>
+                            <td class="text-end">@item.Total.ToString("0.00")</td>
+                            <td class="text-end">@item.Adelanto.ToString("0.00")</td>
+                            <td class="text-end">@saldo.ToString("0.00")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detalle</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-dark">Editar</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
