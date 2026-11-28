@@ -15,6 +15,13 @@ namespace ConfeccionesYarely.Data
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Bitacora> Bitacoras { get; set; }
 
+        public DbSet<Cliente> Clientes { get; set; }
+        public DbSet<CategoriaPrenda> CategoriasPrenda { get; set; }
+        public DbSet<Prenda> Prendas { get; set; }
+        public DbSet<Diseño> Diseños { get; set; }
+        public DbSet<Talla> Tallas { get; set; }
+        public DbSet<Color> Colores { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -146,6 +153,160 @@ namespace ConfeccionesYarely.Data
                     t.HasCheckConstraint(
                         "CK_Bitacora_Modulo",
                         "LEN(LTRIM(RTRIM([Modulo]))) > 0");
+                });
+            });
+
+            // Configuración de Cliente
+            modelBuilder.Entity<Cliente>(entity =>
+            {
+                entity.HasKey(c => c.Id);
+
+                entity.Property(c => c.Tipo)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(c => c.Nombre)
+                    .HasMaxLength(120)
+                    .IsRequired();
+
+                entity.Property(c => c.Documento)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(c => c.Contacto)
+                    .HasMaxLength(100);
+
+                entity.HasIndex(c => c.Documento);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Cliente_Nombre",
+                        "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+                });
+            });
+
+            // Configuración de CategoriaPrenda
+            modelBuilder.Entity<CategoriaPrenda>(entity =>
+            {
+                entity.HasKey(cp => cp.Id);
+
+                entity.Property(cp => cp.Nombre)
+                    .HasMaxLength(80)
+                    .IsRequired();
+
+                entity.Property(cp => cp.Descripcion)
+                    .HasMaxLength(200);
+
+                entity.HasIndex(cp => cp.Nombre)
+                    .IsUnique();
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_CategoriaPrenda_Nombre",
+                        "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+                });
+            });
+
+            // Configuración de Prenda
+            modelBuilder.Entity<Prenda>(entity =>
+            {
+                entity.HasKey(p => p.Id);
+
+                entity.Property(p => p.Nombre)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(p => p.Descripcion)
+                    .HasMaxLength(200);
+
+                entity.Property(p => p.PrecioBase)
+                    .HasColumnType("decimal(10,2)");
+
+                entity.HasOne(p => p.CategoriaPrenda)
+                    .WithMany()
+                    .HasForeignKey(p => p.CategoriaPrendaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Prenda_Nombre",
+                        "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+
+                    t.HasCheckConstraint(
+                        "CK_Prenda_PrecioBase",
+                        "[PrecioBase] > 0");
+                });
+            });
+
+            // Configuración de Diseño
+            modelBuilder.Entity<Diseño>(entity =>
+            {
+                entity.HasKey(d => d.Id);
+
+                entity.Property(d => d.Nombre)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(d => d.Descripcion)
+                    .HasMaxLength(250);
+
+                entity.Property(d => d.Referencia)
+                    .HasMaxLength(255);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Diseño_Nombre",
+                        "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+                });
+            });
+
+            // Configuración de Talla
+            modelBuilder.Entity<Talla>(entity =>
+            {
+                entity.HasKey(t => t.Id);
+
+                entity.Property(t => t.Codigo)
+                    .HasMaxLength(15)
+                    .IsRequired();
+
+                entity.Property(t => t.Descripcion)
+                    .HasMaxLength(100);
+
+                entity.HasIndex(t => t.Codigo)
+                    .IsUnique();
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Talla_Codigo",
+                        "LEN(LTRIM(RTRIM([Codigo]))) > 0");
+                });
+            });
+
+            // Configuración de Color
+            modelBuilder.Entity<Color>(entity =>
+            {
+                entity.HasKey(co => co.Id);
+
+                entity.Property(co => co.Nombre)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(co => co.CodigoHex)
+                    .HasMaxLength(15);
+
+                entity.HasIndex(co => co.Nombre)
+                    .IsUnique();
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Color_Nombre",
+                        "LEN(LTRIM(RTRIM([Nombre]))) > 0");
                 });
             });
         }

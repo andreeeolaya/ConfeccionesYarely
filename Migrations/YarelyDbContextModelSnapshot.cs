@@ -70,6 +70,184 @@ namespace ConfeccionesYarely.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ConfeccionesYarely.Models.CategoriaPrenda", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("CategoriasPrenda", t =>
+                        {
+                            t.HasCheckConstraint("CK_CategoriaPrenda_Nombre", "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Cliente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Contacto")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Documento");
+
+                    b.ToTable("Clientes", t =>
+                        {
+                            t.HasCheckConstraint("CK_Cliente_Nombre", "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Color", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CodigoHex")
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Colores", t =>
+                        {
+                            t.HasCheckConstraint("CK_Color_Nombre", "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Diseño", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Aprobado")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("FechaAprobacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Diseños", t =>
+                        {
+                            t.HasCheckConstraint("CK_Diseño_Nombre", "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Prenda", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CategoriaPrendaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("PrecioBase")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaPrendaId");
+
+                    b.ToTable("Prendas", t =>
+                        {
+                            t.HasCheckConstraint("CK_Prenda_Nombre", "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+
+                            t.HasCheckConstraint("CK_Prenda_PrecioBase", "[PrecioBase] > 0");
+                        });
+                });
+
             modelBuilder.Entity("ConfeccionesYarely.Models.Rol", b =>
                 {
                     b.Property<int>("IdRol")
@@ -118,6 +296,37 @@ namespace ConfeccionesYarely.Migrations
                             IdRol = 4,
                             Descripcion = "Registro de avances y tareas asignadas.",
                             Nombre = "Operario"
+                        });
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Talla", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.ToTable("Tallas", t =>
+                        {
+                            t.HasCheckConstraint("CK_Talla_Codigo", "LEN(LTRIM(RTRIM([Codigo]))) > 0");
                         });
                 });
 
@@ -176,6 +385,17 @@ namespace ConfeccionesYarely.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Prenda", b =>
+                {
+                    b.HasOne("ConfeccionesYarely.Models.CategoriaPrenda", "CategoriaPrenda")
+                        .WithMany()
+                        .HasForeignKey("CategoriaPrendaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CategoriaPrenda");
                 });
 
             modelBuilder.Entity("ConfeccionesYarely.Models.Usuario", b =>
