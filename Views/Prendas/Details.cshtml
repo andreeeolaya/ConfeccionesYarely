@@ -1,0 +1,29 @@
+﻿@model ConfeccionesYarely.Models.Prenda
+
+@{
+    ViewData["Title"] = "Detalle de prenda";
+}
+
+<div class="container py-4">
+    <h2 class="mb-3">Detalle de prenda</h2>
+
+    <dl class="row">
+        <dt class="col-sm-3">Nombre</dt>
+        <dd class="col-sm-9">@Model.Nombre</dd>
+
+        <dt class="col-sm-3">Categoría</dt>
+        <dd class="col-sm-9">@(Model.CategoriaPrenda?.Nombre ?? "-")</dd>
+
+        <dt class="col-sm-3">Precio base</dt>
+        <dd class="col-sm-9">@Model.PrecioBase.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">Descripción</dt>
+        <dd class="col-sm-9">@(Model.Descripcion ?? "-")</dd>
+
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9">@(Model.Activo ? "Activa" : "Inactiva")</dd>
+    </dl>
+
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dark">Editar</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+</div>

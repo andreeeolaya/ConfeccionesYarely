@@ -63,6 +63,28 @@
                             </li>
                         }
 
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Clientes" asp-action="Index">Clientes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="CategoriasPrenda" asp-action="Index">Categorías</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Prendas" asp-action="Index">Prendas</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Diseños" asp-action="Index">Diseños</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Tallas" asp-action="Index">Tallas</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Colores" asp-action="Index">Colores</a>
+                            </li>
+                        }
+
                         <li class="nav-item">
                             <a class="nav-link text-dark"
                                asp-area=""
@@ -81,7 +103,7 @@
                             <li class="nav-item">
                                 <span class="nav-link text-dark">
                                     Hola, @(User.FindFirst(ClaimTypes.GivenName)?.Value
-                                                                            ?? User.Identity.Name)
+                                                                                                                ?? User.Identity.Name)
                                 </span>
                             </li>
 

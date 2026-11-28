@@ -1,0 +1,28 @@
+﻿@model ConfeccionesYarely.Models.Diseño
+
+@{
+    ViewData["Title"] = "Eliminar diseño";
+}
+
+<div class="container py-4">
+    <h2 class="mb-3">Eliminar diseño</h2>
+    <p class="text-danger">¿Seguro que deseas eliminar este diseño?</p>
+
+    <dl class="row">
+        <dt class="col-sm-3">Nombre</dt>
+        <dd class="col-sm-9">@Model.Nombre</dd>
+
+        <dt class="col-sm-3">Referencia</dt>
+        <dd class="col-sm-9">@(Model.Referencia ?? "-")</dd>
+
+        <dt class="col-sm-3">Aprobado</dt>
+        <dd class="col-sm-9">@(Model.Aprobado ? "Sí" : "No")</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

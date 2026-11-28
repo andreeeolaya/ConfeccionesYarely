@@ -1,0 +1,23 @@
+﻿@model ConfeccionesYarely.Models.Color
+
+@{
+    ViewData["Title"] = "Detalle de color";
+}
+
+<div class="container py-4">
+    <h2 class="mb-3">Detalle de color</h2>
+
+    <dl class="row">
+        <dt class="col-sm-3">Nombre</dt>
+        <dd class="col-sm-9">@Model.Nombre</dd>
+
+        <dt class="col-sm-3">Código HEX</dt>
+        <dd class="col-sm-9">@(Model.CodigoHex ?? "-")</dd>
+
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9">@(Model.Activo ? "Activo" : "Inactivo")</dd>
+    </dl>
+
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dark">Editar</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+</div>

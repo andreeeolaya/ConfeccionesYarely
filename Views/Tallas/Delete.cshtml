@@ -1,0 +1,25 @@
+﻿@model ConfeccionesYarely.Models.Talla
+
+@{
+    ViewData["Title"] = "Eliminar talla";
+}
+
+<div class="container py-4">
+    <h2 class="mb-3">Eliminar talla</h2>
+    <p class="text-danger">¿Seguro que deseas eliminar esta talla?</p>
+
+    <dl class="row">
+        <dt class="col-sm-3">Código</dt>
+        <dd class="col-sm-9">@Model.Codigo</dd>
+
+        <dt class="col-sm-3">Descripción</dt>
+        <dd class="col-sm-9">@(Model.Descripcion ?? "-")</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

@@ -1,0 +1,39 @@
+﻿@model ConfeccionesYarely.Models.Diseño
+
+@{
+    ViewData["Title"] = "Detalle de diseño";
+}
+
+<div class="container py-4">
+    <h2 class="mb-3">Detalle de diseño</h2>
+
+    <dl class="row">
+        <dt class="col-sm-3">Nombre</dt>
+        <dd class="col-sm-9">@Model.Nombre</dd>
+
+        <dt class="col-sm-3">Referencia</dt>
+        <dd class="col-sm-9">@(Model.Referencia ?? "-")</dd>
+
+        <dt class="col-sm-3">Descripción</dt>
+        <dd class="col-sm-9">@(Model.Descripcion ?? "-")</dd>
+
+        <dt class="col-sm-3">Aprobado</dt>
+        <dd class="col-sm-9">@(Model.Aprobado ? "Sí" : "No")</dd>
+
+        <dt class="col-sm-3">Fecha de aprobación</dt>
+        <dd class="col-sm-9">@(Model.FechaAprobacion?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</dd>
+
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9">@(Model.Activo ? "Activo" : "Inactivo")</dd>
+    </dl>
+
+    @if (!Model.Aprobado)
+    {
+        <form asp-action="Aprobar" asp-route-id="@Model.Id" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-success">Aprobar diseño</button>
+        </form>
+    }
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dark">Editar</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+</div>
