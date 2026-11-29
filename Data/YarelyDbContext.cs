@@ -25,10 +25,22 @@ namespace ConfeccionesYarely.Data
 
         public DbSet<Pedido> Pedidos { get; set; }
         public DbSet<DetallePedido> DetallesPedido { get; set; }
+        public DbSet<OrdenProduccion> OrdenesProduccion { get; set; }
+        public DbSet<EtapaProduccion> EtapasProduccion { get; set; }
+        public DbSet<AvanceProduccion> AvancesProduccion { get; set; }
+        public DbSet<ControlCalidad> ControlesCalidad { get; set; }
+        public DbSet<Material> Materiales { get; set; }
+        public DbSet<Proveedor> Proveedores { get; set; }
+        public DbSet<Compra> Compras { get; set; }
+        public DbSet<DetalleCompra> DetallesCompra { get; set; }
+        public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
+        public DbSet<ConsumoMaterial> ConsumosMaterial { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+           
 
             modelBuilder.Entity<Rol>(entity =>
             {
@@ -313,6 +325,279 @@ namespace ConfeccionesYarely.Data
                       .HasForeignKey(p => p.PedidoId)
                       .OnDelete(DeleteBehavior.Cascade);
             });
+            modelBuilder.Entity<OrdenProduccion>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => x.PedidoId)
+                      .IsUnique();
+
+                entity.HasOne(x => x.Pedido)
+                      .WithMany()
+                      .HasForeignKey(x => x.PedidoId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.Responsable)
+                      .WithMany()
+                      .HasForeignKey(x => x.ResponsableId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(x => x.Estado)
+                      .HasMaxLength(30)
+                      .IsRequired();
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_OrdenProduccion_Estado",
+                        "[Estado] IN ('Pendiente','En proceso','Pausada','Control de calidad','Finalizada','Cancelada')");
+                });
+            });
+
+            modelBuilder.Entity<EtapaProduccion>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => x.Nombre)
+                      .IsUnique();
+
+                entity.HasIndex(x => x.Orden)
+                      .IsUnique();
+
+                entity.Property(x => x.Nombre)
+                      .HasMaxLength(60)
+                      .IsRequired();
+                entity.HasData(
+                    new EtapaProduccion
+                    {
+                        Id = 1,
+                        Nombre = "Corte",
+                        Orden = 1,
+                        Activa = true
+                    },
+                    new EtapaProduccion
+                    {
+                        Id = 2,
+                        Nombre = "Preparación",
+                        Orden = 2,
+                        Activa = true
+                    },
+                    new EtapaProduccion
+                    {
+                        Id = 3,
+                        Nombre = "Costura",
+                        Orden = 3,
+                        Activa = true
+                    },
+                    new EtapaProduccion
+                    {
+                        Id = 4,
+                        Nombre = "Acabado",
+                        Orden = 4,
+                        Activa = true
+                    },
+                    new EtapaProduccion
+                    {
+                        Id = 5,
+                        Nombre = "Revisión final",
+                        Orden = 5,
+                        Activa = true
+                    }
+                );
+            });
+
+            modelBuilder.Entity<AvanceProduccion>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.OrdenProduccion)
+                      .WithMany(x => x.Avances)
+                      .HasForeignKey(x => x.OrdenProduccionId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(x => x.EtapaProduccion)
+                      .WithMany(x => x.Avances)
+                      .HasForeignKey(x => x.EtapaProduccionId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.Operario)
+                      .WithMany()
+                      .HasForeignKey(x => x.OperarioId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Avance_Porcentaje",
+                        "[Porcentaje] BETWEEN 0 AND 100");
+                });
+            });
+
+            modelBuilder.Entity<ControlCalidad>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.OrdenProduccion)
+                      .WithMany(x => x.ControlesCalidad)
+                      .HasForeignKey(x => x.OrdenProduccionId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(x => x.Inspector)
+                      .WithMany()
+                      .HasForeignKey(x => x.InspectorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(x => x.Resultado)
+                      .HasMaxLength(20)
+                      .IsRequired();
+            });
+            modelBuilder.Entity<Material>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => x.Codigo)
+                      .IsUnique();
+
+                entity.Property(x => x.Codigo)
+                      .HasMaxLength(30)
+                      .IsRequired();
+
+                entity.Property(x => x.Nombre)
+                      .HasMaxLength(100)
+                      .IsRequired();
+
+                entity.Property(x => x.StockActual)
+                      .HasColumnType("decimal(18,3)");
+
+                entity.Property(x => x.StockMinimo)
+                      .HasColumnType("decimal(18,3)");
+
+                entity.Property(x => x.CostoUnitario)
+                      .HasColumnType("decimal(18,2)");
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Material_Stock",
+                        "[StockActual] >= 0 AND [StockMinimo] >= 0");
+
+                    t.HasCheckConstraint(
+                        "CK_Material_Costo",
+                        "[CostoUnitario] >= 0");
+                });
+            });
+
+           
+            modelBuilder.Entity<Proveedor>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Nombre)
+                      .HasMaxLength(120)
+                      .IsRequired();
+
+                entity.HasIndex(x => x.Ruc)
+                      .IsUnique()
+                      .HasFilter("[Ruc] IS NOT NULL");
+            });
+
+        
+
+            modelBuilder.Entity<Compra>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.Proveedor)
+                      .WithMany(x => x.Compras)
+                      .HasForeignKey(x => x.ProveedorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(x => x.Total)
+                      .HasColumnType("decimal(18,2)");
+            });
+
+         
+
+            modelBuilder.Entity<DetalleCompra>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.Compra)
+                      .WithMany(x => x.Detalles)
+                      .HasForeignKey(x => x.CompraId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(x => x.Material)
+                      .WithMany(x => x.DetallesCompra)
+                      .HasForeignKey(x => x.MaterialId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(x => x.Cantidad)
+                      .HasColumnType("decimal(18,3)");
+
+                entity.Property(x => x.PrecioUnitario)
+                      .HasColumnType("decimal(18,2)");
+
+                entity.Property(x => x.Subtotal)
+                      .HasColumnType("decimal(18,2)");
+            });
+
+            
+
+            modelBuilder.Entity<MovimientoInventario>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.Material)
+                      .WithMany(x => x.Movimientos)
+                      .HasForeignKey(x => x.MaterialId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.Compra)
+                      .WithMany()
+                      .HasForeignKey(x => x.CompraId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.OrdenProduccion)
+                      .WithMany()
+                      .HasForeignKey(x => x.OrdenProduccionId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(x => x.Cantidad)
+                      .HasColumnType("decimal(18,3)");
+
+                entity.Property(x => x.StockAnterior)
+                      .HasColumnType("decimal(18,3)");
+
+                entity.Property(x => x.StockNuevo)
+                      .HasColumnType("decimal(18,3)");
+            });
+
+          
+
+            modelBuilder.Entity<ConsumoMaterial>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.OrdenProduccion)
+                      .WithMany(x => x.Consumos)
+                      .HasForeignKey(x => x.OrdenProduccionId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.Material)
+                      .WithMany(x => x.Consumos)
+                      .HasForeignKey(x => x.MaterialId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(x => x.Cantidad)
+                      .HasColumnType("decimal(18,3)");
+
+                entity.Property(x => x.CostoUnitario)
+                      .HasColumnType("decimal(18,2)");
+            });
+
+
+
         }
     }
 }
