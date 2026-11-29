@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Configuración de servicios
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ICotizacionService, CotizacionService>();
 
 // Configuración de SQL Server
 builder.Services.AddDbContext<YarelyDbContext>(options =>

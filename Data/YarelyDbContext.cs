@@ -21,6 +21,7 @@ namespace ConfeccionesYarely.Data
         public DbSet<Diseño> Diseños { get; set; }
         public DbSet<Talla> Tallas { get; set; }
         public DbSet<Color> Colores { get; set; }
+        public DbSet<Pago> Pagos => Set<Pago>();
 
         public DbSet<Pedido> Pedidos { get; set; }
         public DbSet<DetallePedido> DetallesPedido { get; set; }
@@ -29,7 +30,6 @@ namespace ConfeccionesYarely.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Configuración de Rol
             modelBuilder.Entity<Rol>(entity =>
             {
                 entity.HasKey(r => r.IdRol);
@@ -72,7 +72,6 @@ namespace ConfeccionesYarely.Data
                 );
             });
 
-            // Configuración de Usuario
             modelBuilder.Entity<Usuario>(entity =>
             {
                 entity.HasKey(u => u.IdUsuario);
@@ -109,7 +108,6 @@ namespace ConfeccionesYarely.Data
                 });
             });
 
-            // Configuración de Bitacora
             modelBuilder.Entity<Bitacora>(entity =>
             {
                 entity.HasKey(b => b.IdBitacora);
@@ -159,7 +157,6 @@ namespace ConfeccionesYarely.Data
                 });
             });
 
-            // Configuración de Cliente
             modelBuilder.Entity<Cliente>(entity =>
             {
                 entity.HasKey(c => c.Id);
@@ -189,7 +186,6 @@ namespace ConfeccionesYarely.Data
                 });
             });
 
-            // Configuración de CategoriaPrenda
             modelBuilder.Entity<CategoriaPrenda>(entity =>
             {
                 entity.HasKey(cp => cp.Id);
@@ -212,7 +208,6 @@ namespace ConfeccionesYarely.Data
                 });
             });
 
-            // Configuración de Prenda
             modelBuilder.Entity<Prenda>(entity =>
             {
                 entity.HasKey(p => p.Id);
@@ -244,7 +239,6 @@ namespace ConfeccionesYarely.Data
                 });
             });
 
-            // Configuración de Diseño
             modelBuilder.Entity<Diseño>(entity =>
             {
                 entity.HasKey(d => d.Id);
@@ -267,7 +261,6 @@ namespace ConfeccionesYarely.Data
                 });
             });
 
-            // Configuración de Talla
             modelBuilder.Entity<Talla>(entity =>
             {
                 entity.HasKey(t => t.Id);
@@ -290,7 +283,6 @@ namespace ConfeccionesYarely.Data
                 });
             });
 
-            // Configuración de Color
             modelBuilder.Entity<Color>(entity =>
             {
                 entity.HasKey(co => co.Id);
@@ -311,6 +303,15 @@ namespace ConfeccionesYarely.Data
                         "CK_Color_Nombre",
                         "LEN(LTRIM(RTRIM([Nombre]))) > 0");
                 });
+            });
+
+            modelBuilder.Entity<Pago>(entity =>
+            {
+                entity.Property(p => p.Monto).HasColumnType("decimal(18,2)");
+                entity.HasOne(p => p.Pedido)
+                      .WithMany()
+                      .HasForeignKey(p => p.PedidoId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

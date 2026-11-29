@@ -257,6 +257,39 @@ namespace ConfeccionesYarely.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ConfeccionesYarely.Models.Pago", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaPago")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Metodo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("PedidoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoId");
+
+                    b.ToTable("Pagos");
+                });
+
             modelBuilder.Entity("ConfeccionesYarely.Models.Pedido", b =>
                 {
                     b.Property<int>("Id")
@@ -512,6 +545,17 @@ namespace ConfeccionesYarely.Migrations
                     b.Navigation("Prenda");
 
                     b.Navigation("Talla");
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Pago", b =>
+                {
+                    b.HasOne("ConfeccionesYarely.Models.Pedido", "Pedido")
+                        .WithMany()
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pedido");
                 });
 
             modelBuilder.Entity("ConfeccionesYarely.Models.Pedido", b =>
