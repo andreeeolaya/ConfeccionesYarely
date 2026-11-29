@@ -1,0 +1,41 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.AvanceProduccion>
+
+@{
+    ViewData["Title"] = "Tareas";
+}
+
+<h1>Mis tareas de producción</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Orden</th>
+            <th>Pedido</th>
+            <th>Etapa</th>
+            <th>Estado</th>
+            <th>Avance</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var tarea in Model)
+    {
+        <tr>
+            <td>@tarea.OrdenProduccionId</td>
+            <td>@tarea.OrdenProduccion?.PedidoId</td>
+            <td>@tarea.EtapaProduccion?.Nombre</td>
+            <td>@tarea.Estado</td>
+            <td>@tarea.Porcentaje%</td>
+            <td>
+                <a asp-controller="Produccion"
+                   asp-action="Detalle"
+                   asp-route-id="@tarea.OrdenProduccionId"
+                   class="btn btn-primary btn-sm">
+                    Ver tarea
+                </a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

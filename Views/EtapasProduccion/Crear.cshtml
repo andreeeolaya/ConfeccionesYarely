@@ -1,0 +1,47 @@
+﻿@model ConfeccionesYarely.Models.EtapaProduccion
+
+<h1>Crear etapa</h1>
+
+<form asp-action="Crear" method="post">
+
+    <div asp-validation-summary="All"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre"
+               class="form-control" />
+        <span asp-validation-for="Nombre"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Descripcion"></label>
+        <textarea asp-for="Descripcion"
+                  class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Orden"></label>
+        <input asp-for="Orden"
+               class="form-control" />
+        <span asp-validation-for="Orden"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="Activa"
+               class="form-check-input" />
+        <label asp-for="Activa"
+               class="form-check-label"></label>
+    </div>
+
+    <button class="btn btn-success mt-3">
+        Guardar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Cancelar
+    </a>
+</form>

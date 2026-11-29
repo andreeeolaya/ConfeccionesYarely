@@ -1,0 +1,188 @@
+﻿@model ConfeccionesYarely.Models.OrdenProduccion
+
+@{
+    ViewData["Title"] = "Detalle de producción";
+}
+
+<h1>Orden de producción #@Model.Id</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p><strong>Pedido:</strong> @Model.PedidoId</p>
+        <p><strong>Estado:</strong> @Model.Estado</p>
+        <p><strong>Responsable:</strong> @Model.Responsable?.NombreCompleto</p>
+        <p><strong>Fecha:</strong> @Model.FechaCreacion</p>
+        <p><strong>Observaciones:</strong> @Model.Observaciones</p>
+    </div>
+</div>
+
+<h2>Etapas de producción</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Etapa</th>
+            <th>Operario</th>
+            <th>Estado</th>
+            <th>Avance</th>
+            <th>Observaciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var a in Model.Avances.OrderBy(a => a.EtapaProduccion!.Orden))
+    {
+        <tr>
+            <td>@a.EtapaProduccion?.Nombre</td>
+            <td>@a.Operario?.NombreCompleto</td>
+            <td>@a.Estado</td>
+            <td>@a.Porcentaje%</td>
+            <td>@a.Observaciones</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<h3>Registrar avance</h3>
+
+<form asp-action="Avance" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden"
+           name="ordenId"
+           value="@Model.Id" />
+
+    <div class="mb-3">
+        <label>Etapa</label>
+        <select name="etapaId"
+                asp-items="ViewBag.Etapas"
+                class="form-select"
+                required>
+            <option value="">Seleccione etapa</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Operario</label>
+        <select name="operarioId"
+                asp-items="ViewBag.Operarios"
+                class="form-select"
+                required>
+            <option value="">Seleccione operario</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Porcentaje de avance</label>
+        <input type="number"
+               name="porcentaje"
+               min="0"
+               max="100"
+               class="form-control"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>Estado</label>
+        <select name="estado"
+                class="form-select">
+            <option>Pendiente</option>
+            <option>En proceso</option>
+            <option>Finalizada</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Observaciones</label>
+        <textarea name="observaciones"
+                  class="form-control"></textarea>
+    </div>
+
+    <button class="btn btn-primary">
+        Registrar avance
+    </button>
+</form>
+
+<hr />
+
+<h2>Control de calidad</h2>
+
+<form asp-action="Calidad" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden"
+           name="ordenId"
+           value="@Model.Id" />
+
+    <div class="mb-3">
+        <label>Inspector</label>
+
+        <select name="inspectorId"
+                asp-items="ViewBag.Operarios"
+                class="form-select"
+                required>
+            <option value="">Seleccione inspector</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Resultado</label>
+
+        <select name="resultado"
+                class="form-select">
+            <option>Pendiente</option>
+            <option>Aprobado</option>
+            <option>Rechazado</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Observaciones</label>
+
+        <textarea name="observaciones"
+                  class="form-control"
+                  required></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label>Correcciones</label>
+
+        <textarea name="correcciones"
+                  class="form-control"></textarea>
+    </div>
+
+    <button class="btn btn-success">
+        Registrar inspección
+    </button>
+</form>
+
+<h3>Historial de calidad</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Inspector</th>
+            <th>Resultado</th>
+            <th>Observaciones</th>
+            <th>Correcciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var c in Model.ControlesCalidad)
+    {
+        <tr>
+            <td>@c.FechaInspeccion</td>
+            <td>@c.Inspector?.NombreCompleto</td>
+            <td>@c.Resultado</td>
+            <td>@c.Observaciones</td>
+            <td>@c.Correcciones</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Volver
+</a>

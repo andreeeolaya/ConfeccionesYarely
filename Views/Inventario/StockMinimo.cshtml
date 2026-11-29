@@ -1,0 +1,41 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.Material>
+
+<h1>Alertas de stock mínimo</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">
+        Todos los materiales tienen stock suficiente.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        Los siguientes materiales requieren reposición.
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Material</th>
+                <th>Stock actual</th>
+                <th>Stock mínimo</th>
+                <th>Unidad</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.Codigo</td>
+                <td>@m.Nombre</td>
+                <td>@m.StockActual</td>
+                <td>@m.StockMinimo</td>
+                <td>@m.UnidadMedida</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

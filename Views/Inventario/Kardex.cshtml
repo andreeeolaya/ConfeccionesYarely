@@ -1,0 +1,49 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.MovimientoInventario>
+
+<h1>Kardex de materiales</h1>
+
+<form method="get" asp-action="Kardex">
+
+    <div class="mb-3">
+        <label>Filtrar por material</label>
+
+        <select name="materialId"
+                asp-items="ViewBag.Materiales"
+                class="form-select">
+            <option value="">Todos los materiales</option>
+        </select>
+    </div>
+
+    <button class="btn btn-primary">
+        Buscar
+    </button>
+</form>
+
+<table class="table table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Material</th>
+            <th>Tipo</th>
+            <th>Cantidad</th>
+            <th>Stock anterior</th>
+            <th>Stock nuevo</th>
+            <th>Motivo</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var m in Model)
+    {
+        <tr>
+            <td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@m.Material?.Nombre</td>
+            <td>@m.Tipo</td>
+            <td>@m.Cantidad</td>
+            <td>@m.StockAnterior</td>
+            <td>@m.StockNuevo</td>
+            <td>@m.Motivo</td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,58 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.Proveedor>
+
+<h1>Proveedores</h1>
+
+<a asp-action="Crear"
+   class="btn btn-primary">
+    Nuevo proveedor
+</a>
+
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>RUC</th>
+            <th>Contacto</th>
+            <th>Teléfono</th>
+            <th>Correo</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Nombre</td>
+            <td>@p.Ruc</td>
+            <td>@p.Contacto</td>
+            <td>@p.Telefono</td>
+            <td>@p.Correo</td>
+            <td>@(p.Activo ? "Activo" : "Inactivo")</td>
+            <td>
+                <a asp-action="Editar"
+                   asp-route-id="@p.Id"
+                   class="btn btn-warning btn-sm">
+                    Editar
+                </a>
+
+                @if (p.Activo)
+                {
+                    <form asp-action="Desactivar"
+                          asp-route-id="@p.Id"
+                          method="post"
+                          style="display:inline">
+
+                        @Html.AntiForgeryToken()
+
+                        <button class="btn btn-danger btn-sm">
+                            Desactivar
+                        </button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

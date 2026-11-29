@@ -1,0 +1,44 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.OrdenProduccion>
+
+@{
+    ViewData["Title"] = "Produccion";
+}
+
+<h1>Órdenes de producción</h1>
+
+<a asp-action="Crear" class="btn btn-primary">
+    Nueva orden
+</a>
+
+<table class="table table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Orden</th>
+            <th>Pedido</th>
+            <th>Responsable</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var o in Model)
+    {
+        <tr>
+            <td>@o.Id</td>
+            <td>@o.PedidoId</td>
+            <td>@o.Responsable?.NombreCompleto</td>
+            <td>@o.Estado</td>
+            <td>@o.FechaCreacion.ToString("dd/MM/yyyy")</td>
+            <td>
+                <a asp-action="Detalle"
+                   asp-route-id="@o.Id"
+                   class="btn btn-info btn-sm">
+                    Detalle
+                </a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

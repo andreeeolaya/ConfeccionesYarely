@@ -1,0 +1,38 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.EtapaProduccion>
+
+<h1>Etapas de producción</h1>
+
+<a asp-action="Crear" class="btn btn-primary">
+    Nueva etapa
+</a>
+
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>Orden</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Activa</th>
+            <th>Editar</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var etapa in Model)
+    {
+        <tr>
+            <td>@etapa.Orden</td>
+            <td>@etapa.Nombre</td>
+            <td>@etapa.Descripcion</td>
+            <td>@etapa.Activa</td>
+            <td>
+                <a asp-action="Editar"
+                   asp-route-id="@etapa.Id"
+                   class="btn btn-warning btn-sm">
+                    Editar
+                </a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,39 @@
+﻿@model ConfeccionesYarely.Models.Proveedor
+
+@{
+    ViewData["Title"] = "Desactivar Proveedor";
+}
+
+<div class="container mt-4">
+    <h2>Desactivar Proveedor</h2>
+
+    <div class="alert alert-warning">
+        ¿Estás seguro de que deseas desactivar este proveedor?
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">Nombre:</dt>
+        <dd class="col-sm-9">@Model.Nombre</dd>
+
+        <dt class="col-sm-3">RUC:</dt>
+        <dd class="col-sm-9">@Model.Ruc</dd>
+
+        <dt class="col-sm-3">Teléfono:</dt>
+        <dd class="col-sm-9">@Model.Telefono</dd>
+
+        <dt class="col-sm-3">Correo:</dt>
+        <dd class="col-sm-9">@Model.Correo</dd>
+    </dl>
+
+    <form asp-action="Desactivar" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-warning">
+            Confirmar desactivación
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+</div>

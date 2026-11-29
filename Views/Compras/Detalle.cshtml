@@ -1,0 +1,53 @@
+﻿@model ConfeccionesYarely.Models.Compra
+
+<h1>Detalle de compra #@Model.Id</h1>
+
+<p>
+    <strong>Proveedor:</strong>
+    @Model.Proveedor?.Nombre
+</p>
+
+<p>
+    <strong>Fecha:</strong>
+    @Model.FechaCompra
+</p>
+
+<p>
+    <strong>Estado:</strong>
+    @Model.Estado
+</p>
+
+<p>
+    <strong>Observaciones:</strong>
+    @Model.Observaciones
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Material</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var d in Model.Detalles)
+    {
+        <tr>
+            <td>@d.Material?.Nombre</td>
+            <td>@d.Cantidad</td>
+            <td>S/ @d.PrecioUnitario</td>
+            <td>S/ @d.Subtotal</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<h3>Total: S/ @Model.Total</h3>
+
+<a asp-action="Index"
+   class="btn btn-secondary">
+    Volver
+</a>

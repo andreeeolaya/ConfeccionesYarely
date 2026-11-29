@@ -1,0 +1,49 @@
+﻿@model ConfeccionesYarely.Models.Proveedor
+
+<h1>Registrar proveedor</h1>
+
+<form asp-action="Crear" method="post">
+
+    <div asp-validation-summary="All"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Ruc"></label>
+        <input asp-for="Ruc"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Contacto"></label>
+        <input asp-for="Contacto"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Telefono"></label>
+        <input asp-for="Telefono"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Correo"></label>
+        <input asp-for="Correo"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Direccion"></label>
+        <input asp-for="Direccion"
+               class="form-control" />
+    </div>
+
+    <button class="btn btn-success">
+        Guardar
+    </button>
+</form>

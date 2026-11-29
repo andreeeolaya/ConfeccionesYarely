@@ -1,0 +1,66 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.Material>
+
+<h1>Inventario</h1>
+
+<div class="mb-3">
+    <a asp-action="Movimiento"
+       class="btn btn-primary">
+        Registrar movimiento
+    </a>
+
+    <a asp-action="Kardex"
+       class="btn btn-info">
+        Ver Kardex
+    </a>
+
+    <a asp-action="Consumo"
+       class="btn btn-warning">
+        Registrar consumo
+    </a>
+
+    <a asp-action="StockMinimo"
+       class="btn btn-danger">
+        Stock mínimo
+    </a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Material</th>
+            <th>Unidad</th>
+            <th>Stock actual</th>
+            <th>Stock mínimo</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var m in Model)
+    {
+        <tr>
+            <td>@m.Codigo</td>
+            <td>@m.Nombre</td>
+            <td>@m.UnidadMedida</td>
+            <td>@m.StockActual</td>
+            <td>@m.StockMinimo</td>
+
+            <td>
+                @if (m.StockActual <= m.StockMinimo)
+                {
+                    <span class="badge bg-danger">
+                        Stock bajo
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-success">
+                        Disponible
+                    </span>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Crear orden";
+}
+
+<h1>Generar orden de producción</h1>
+
+<form asp-action="Crear" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label>Pedido</label>
+        <select name="pedidoId"
+                asp-items="ViewBag.Pedidos"
+                class="form-select"
+                required>
+            <option value="">Seleccione pedido</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Responsable</label>
+        <select name="responsableId"
+                asp-items="ViewBag.Responsables"
+                class="form-select">
+            <option value="">Seleccione responsable</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Observaciones</label>
+        <textarea name="observaciones"
+                  class="form-control"></textarea>
+    </div>
+
+    <button class="btn btn-success">
+        Generar orden
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Cancelar
+    </a>
+</form>

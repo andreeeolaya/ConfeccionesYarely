@@ -14,6 +14,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Configuración de servicios
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ICotizacionService, CotizacionService>();
+builder.Services.AddScoped<IProduccionService, ProduccionService>();
+builder.Services.AddScoped<IInventarioService, InventarioService>();
 
 // Configuración de SQL Server
 builder.Services.AddDbContext<YarelyDbContext>(options =>
@@ -26,6 +28,7 @@ builder.Services.AddScoped<IPasswordService, PasswordService>();
 // Servicios de auditoría
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
+
 
 // Autenticación por cookies
 builder.Services

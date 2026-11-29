@@ -1,0 +1,45 @@
+﻿@model ConfeccionesYarely.Models.Material
+
+<h1>Registrar material</h1>
+
+<form asp-action="Crear" method="post">
+
+    <div asp-validation-summary="All"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Codigo"></label>
+        <input asp-for="Codigo"
+               class="form-control" />
+        <span asp-validation-for="Codigo"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="UnidadMedida"></label>
+        <input asp-for="UnidadMedida"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StockMinimo"></label>
+        <input asp-for="StockMinimo"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CostoUnitario"></label>
+        <input asp-for="CostoUnitario"
+               class="form-control" />
+    </div>
+
+    <button class="btn btn-success">
+        Guardar
+    </button>
+</form>

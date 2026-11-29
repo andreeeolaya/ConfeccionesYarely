@@ -1,0 +1,41 @@
+﻿@model IEnumerable<ConfeccionesYarely.Models.Compra>
+
+<h1>Compras</h1>
+
+<a asp-action="Crear"
+   class="btn btn-primary">
+    Registrar compra
+</a>
+
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>Número</th>
+            <th>Proveedor</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Detalle</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Id</td>
+            <td>@c.Proveedor?.Nombre</td>
+            <td>@c.FechaCompra.ToString("dd/MM/yyyy")</td>
+            <td>S/ @c.Total</td>
+            <td>@c.Estado</td>
+            <td>
+                <a asp-action="Detalle"
+                   asp-route-id="@c.Id"
+                   class="btn btn-info btn-sm">
+                    Ver
+                </a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
