@@ -33,6 +33,16 @@ namespace ConfeccionesYarely.Services
             }
 
             pedido.Total = Math.Round(sumaDetalles, 2, MidpointRounding.AwayFromZero);
+
+            if (pagos != null)
+            {
+                decimal totalPagado = Math.Round(pagos.Sum(p => p.Monto), 2, MidpointRounding.AwayFromZero);
+                pedido.Adelanto = totalPagado > pedido.Total ? pedido.Total : totalPagado;
+            }
+            else if (pedido.Adelanto > pedido.Total)
+            {
+                pedido.Adelanto = pedido.Total;
+            }
         }
 
         public decimal CalcularSaldoPendiente(decimal total, IEnumerable<Pago>? pagos = null)

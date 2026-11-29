@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = $"Pedido #{Model.Id}";
-    var saldo = Model.Total - Model.Adelanto;
+    var saldo = Math.Max(0m, Model.Total - Model.Adelanto);
 }
 
 <div class="container py-4">
@@ -17,6 +17,11 @@
     @if (TempData["ErrorDetalle"] != null)
     {
         <div class="alert alert-danger">@TempData["ErrorDetalle"]</div>
+    }
+
+    @if (TempData["ErrorEstado"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorEstado"]</div>
     }
 
     <div class="card mb-4">

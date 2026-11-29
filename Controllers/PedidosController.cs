@@ -24,9 +24,31 @@ namespace ConfeccionesYarely.Controllers
             "Cancelado"
         };
 
+        private static readonly Dictionary<string, HashSet<string>> TransicionesPermitidas = new()
+        {
+            ["Recibido"] = new() { "Cotizado", "Confirmado", "Cancelado" },
+            ["Cotizado"] = new() { "Confirmado", "En producción", "Cancelado" },
+            ["Confirmado"] = new() { "En producción", "Cancelado" },
+            ["En producción"] = new() { "Control de calidad", "Listo para entrega", "Cancelado" },
+            ["Control de calidad"] = new() { "Listo para entrega", "En producción" },
+            ["Listo para entrega"] = new() { "Entregado" },
+            ["Entregado"] = new(),
+            ["Cancelado"] = new()
+        };
+
         public PedidosController(YarelyDbContext context)
         {
             _context = context;
+        }
+
+        private static bool EsTransicionValida(string? estadoActual, string nuevoEstado)
+        {
+            if (string.IsNullOrWhiteSpace(estadoActual) || estadoActual == nuevoEstado)
+            {
+                return true;
+            }
+
+            return TransicionesPermitidas.TryGetValue(estadoActual, out var destinos) && destinos.Contains(nuevoEstado);
         }
 
         private async Task CargarCombosPedidoAsync(int? clienteId = null, string? estado = null)
@@ -341,11 +363,20 @@ namespace ConfeccionesYarely.Controllers
                 return NotFound();
             }
 
-            if (EstadosValidos.Contains(nuevoEstado))
+            if (!EstadosValidos.Contains(nuevoEstado))
             {
-                pedido.Estado = nuevoEstado;
-                await _context.SaveChangesAsync();
+                TempData["ErrorEstado"] = "El estado seleccionado no es válido.";
+                return RedirectToAction(nameof(Details), new { id });
             }
+
+            if (!EsTransicionValida(pedido.Estado, nuevoEstado))
+            {
+                TempData["ErrorEstado"] = $"No se puede cambiar de '{pedido.Estado}' a '{nuevoEstado}'.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            pedido.Estado = nuevoEstado;
+            await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Details), new { id });
         }
