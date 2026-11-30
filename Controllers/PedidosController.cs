@@ -212,6 +212,7 @@ namespace ConfeccionesYarely.Controllers
             }
 
             var pagosPedido = await _context.Pagos
+                .Include(p => p.RegistradoPor)
                 .AsNoTracking()
                 .Where(p => p.PedidoId == pedido.Id)
                 .OrderByDescending(p => p.FechaPago)
@@ -380,7 +381,7 @@ namespace ConfeccionesYarely.Controllers
                 return NotFound();
             }
 
-            if (EstadosBloqueadosEdicion.Contains(pedido.Estado) || await _context.Pagos.AnyAsync(p => p.PedidoId == pedido.Id && !p.Anulado))
+            if (EstadosBloqueadosEdicion.Contains(pedido.Estado))
             {
                 TempData["ErrorEstado"] = $"No se puede volver a cotizar un pedido en estado '{pedido.Estado}'.";
                 return RedirectToAction(nameof(Details), new { id });
@@ -667,5 +668,3 @@ namespace ConfeccionesYarely.Controllers
         }
     }
 }
-
-

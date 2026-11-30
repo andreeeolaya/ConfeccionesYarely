@@ -1,0 +1,21 @@
+@model ConfeccionesYarely.ViewModels.BitacoraViewModel
+@{ ViewData["Title"] = "Bitácora"; }
+<h2>Bitácora de operaciones</h2>
+<form method="get" class="row g-3 mb-4">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="col-md-4"><label asp-for="UsuarioId">Usuario</label><select asp-for="UsuarioId" class="form-select"><option value="">Todos</option>@foreach (var u in Model.Usuarios) { <option value="@u.IdUsuario">@u.NombreUsuario</option> }</select></div>
+<div class="col-md-4"><label asp-for="Modulo">Módulo</label><input asp-for="Modulo" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="Accion">Acción</label><input asp-for="Accion" class="form-control" /></div>
+<div class="col-md-3"><label asp-for="Desde">Desde (UTC)</label><input asp-for="Desde" class="form-control" /></div>
+<div class="col-md-3"><label asp-for="Hasta">Hasta (UTC)</label><input asp-for="Hasta" class="form-control" /></div>
+<div class="col-12"><button class="btn btn-primary">Buscar</button> <a asp-action="Index">Limpiar</a></div>
+</form>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Fecha UTC</th><th>Usuario</th><th>Módulo</th><th>Acción</th><th>Registro</th><th>Descripción / campos modificados</th><th>IP</th></tr></thead><tbody>
+@foreach (var b in Model.Registros) { <tr><td>@b.FechaRegistro.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@(b.UsuarioNombre ?? b.Usuario?.NombreUsuario ?? "Sistema")</td><td>@b.Modulo</td><td>@b.Accion</td><td>@b.RegistroId</td><td>@b.Descripcion<br />@b.CamposModificados</td><td>@b.DireccionIp</td></tr> }
+</tbody></table></div>
+@if (Model.Registros.Count == 0) { <p>No hay registros para estos filtros.</p> }
+<p>Página @Model.Pagina</p>
+@foreach (var pagina in new[] { Model.Pagina - 1, Model.Pagina + 1 }) {
+if (pagina >= 1 && (pagina < Model.Pagina || Model.HaySiguiente)) {
+<a class="btn btn-outline-secondary" asp-route-Pagina="@pagina" asp-route-UsuarioId="@Model.UsuarioId" asp-route-Modulo="@Model.Modulo" asp-route-Accion="@Model.Accion" asp-route-Desde="@Model.Desde?.ToString("yyyy-MM-dd")" asp-route-Hasta="@Model.Hasta?.ToString("yyyy-MM-dd")">@(pagina < Model.Pagina ? "Anterior" : "Siguiente")</a>
+} }

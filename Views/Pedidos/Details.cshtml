@@ -165,7 +165,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Fecha</th>
-                                <th>Método</th>
+                                <th>Método / tipo / estado</th><th>Registrado por</th>
                                 <th>Observación</th>
                                 <th class="text-end">Monto</th>
                                 <th class="text-end">Acción</th>
@@ -177,7 +177,7 @@
                                 <tr>
                                     <td>@pago.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                                     <td>@pago.Metodo — @pago.Tipo<br />@(pago.Anulado ? "Anulado: " + pago.MotivoAnulacion : "Vigente")</td>
-                                    <td>@(pago.Observacion ?? "-")</td>
+                                    <td>@(pago.RegistradoPor?.NombreCompleto ?? "Registro anterior")</td><td>@(pago.Observacion ?? "-")</td>
                                     <td class="text-end">@pago.Monto.ToString("0.00")</td>
                                     <td class="text-end">
                                         @if (!pago.Anulado && User.IsInRole("Administrador")) { <form asp-controller="Pagos" asp-action="EliminarPago" method="post" class="d-inline">
@@ -327,6 +327,3 @@
         </table>
     </div>
 </div>
-
-
-

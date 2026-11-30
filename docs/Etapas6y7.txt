@@ -1,0 +1,112 @@
+ETAPAS 6 Y 7 — CONFECCIONES YARELY
+Responsable del alcance: Cristopher
+
+RAMA Y CINCO COMMITS
+Se trabaja en codex/etapas-6-7, partiendo de c72ca7f. main se conserva.
+1. Modelos Pago, Entrega y DetalleEntrega, ampliación de Bitacora, relaciones,
+   restricciones, DbContext y migración PagosEntregasAuditoria.
+2. Servicio de pagos: adelantos, abonos, importes y saldo acumulado; anulación.
+3. Gestión de entregas parciales/totales, responsables, conformidad y cierre.
+4. Reportes de pedidos, producción, plazos/entregas, materiales, compras y saldos.
+5. Auditoría integrada, consulta de bitácora, pruebas y guía de funcionamiento.
+
+ANTES DE EJECUTAR LA VERSIÓN NUEVA
+La migración está generada, pero NO aplicada a la base configurada:
+no se pudo conectar con DESKTOP-SFPNROH desde esta sesión.
+No se modificaron las credenciales ni la cadena de conexión del proyecto.
+El ejecutable Debug estaba abierto; se verificó la compilación Release.
+
+En una terminal dentro de D:\confeccionesyarely\ConfeccionesYarely:
+  dotnet restore
+  dotnet tool restore
+  dotnet build -c Release
+  dotnet ef database update --configuration Release
+  dotnet run
+
+Antes de aplicar la migración en una base con datos, guardar una copia de seguridad.
+Comprobar pagos antiguos con: SELECT Id, PedidoId, Monto FROM Pagos WHERE Monto <= 0;
+La restricción nueva rechaza esos importes. Si existen, se deben revisar antes
+con el responsable; la migración no los borra ni corrige silenciosamente.
+El script SQL entregado parte de ConfirmacionPedido y es idempotente.
+Los pagos anteriores se clasifican como Adelanto, sin inventar su autor.
+Las entregas anteriores al módulo no se reconstruyen automáticamente.
+
+ETAPA 6: CORRESPONDENCIA CON EL ENCARGO
+6.1: Models/Pago.cs: tipo, autor, anulación, motivo y fecha.
+6.2: Models/Entrega.cs: cabecera y cantidades por detalle del pedido.
+6.3–6.4: Data/YarelyDbContext.cs: relaciones restrictivas, índices y checks.
+6.5: Migrations/20261130224817_PagosEntregasAuditoria y snapshot.
+6.6–6.10: Services/PagoService.cs, Controllers/PagosController.cs,
+  Services/CotizacionService.cs y Views/Pedidos/Details.cshtml.
+6.11–6.14: Services/EntregaService.cs, Controllers/EntregasController.cs,
+  ViewModels/EntregaViewModel.cs, Views/Entregas/Index.cshtml y protecciones
+  en PedidosController.
+6.15: tests/ConfeccionesYarely.Pruebas.
+
+PASO A PASO: PAGOS
+1. Abrir Pedidos > detalle de un pedido con prendas e importe positivo.
+2. Elegir Adelanto o Abono, importe, método y observación.
+3. Registrar. El historial muestra fecha, tipo, método, autor y estado.
+4. Verificar saldo pendiente; los pagos anulados no se suman.
+5. Administrador: indicar motivo y Anular. El registro no se elimina.
+No se admiten importes <= 0, más de dos decimales, importes sobre el saldo,
+ni cobros de pedidos cancelados o entregados. La anulación de un pedido
+cerrado también se rechaza. Los detalles no se alteran mientras haya pagos
+vigentes. Pedido.Adelanto mantiene el acumulado vigente por compatibilidad.
+
+PASO A PASO: ENTREGAS
+1. Completar el flujo de producción hasta Listo para entrega.
+2. En el detalle del pedido abrir Gestión de entregas.
+3. Ingresar cantidades por prenda/talla/color. Cero significa no entregar esa línea.
+4. Registrar receptor, conformidad y observaciones. El responsable se toma
+   del usuario autenticado. Si no hay conformidad, indicar el motivo.
+5. Para entrega total, completar todas las cantidades pendientes; para parcial,
+   registrar solo las unidades entregadas y repetir posteriormente.
+6. Si había disconformidad, registrar conformidad cuando el receptor la confirme.
+7. Cerrar pedido entregado y pagado. Se exige entrega completa de cada línea,
+   conformidad en todas las entregas y pagos vigentes exactamente iguales al total.
+El selector general de estados no permite saltarse este cierre.
+
+ETAPA 7: CORRESPONDENCIA CON EL ENCARGO
+7.1–7.8: ReporteService, ReportesController, ReporteViewModel y Views/Reportes.
+7.9: Models/Bitacora.cs y migración.
+7.10–7.12: AuditoriaService y Data/YarelyDbContext.Auditoria.cs.
+7.13: BitacoraController, BitacoraViewModel y Views/Bitacora.
+7.14: tests/ConfeccionesYarely.Pruebas.
+
+PASO A PASO: REPORTES Y AUDITORÍA
+Reportes: menú Reportes para Administrador y RecepcionVentas. Seleccionar
+reporte, búsqueda, estado exacto y fechas. Cada reporte explica qué fecha
+filtra. Materiales muestra stock actual y no aplica fechas. Se muestran hasta
+500 filas; si hay más, se indica que deben refinarse los filtros.
+Los totales indicados corresponden a las filas mostradas.
+Bitácora: menú exclusivo de Administrador. Filtrar por usuario, módulo,
+acción o fechas UTC; navegar en páginas de 50 registros.
+La auditoría registra cambios de entidades realizados por usuarios autenticados
+mediante SaveChanges, con identificación del registro, nombres de campos e IP.
+La escritura del cambio y su auditoría es transaccional. No se copian valores
+personales ni hashes de contraseñas. La auditoría existente de acceso permanece.
+Los cambios SQL externos a la aplicación no pasan por esta auditoría.
+
+PRUEBAS AUTOMATIZADAS
+  dotnet run --project tests/ConfeccionesYarely.Pruebas -c Release
+Es un ejecutable de pruebas; no requiere xUnit. Retorna 0 al pasar y 1 al fallar.
+Resultado verificado: 22/22 casos correctos, con base SQLite temporal en memoria.
+Incluyen importes, anulaciones, historial, cantidades parciales/totales,
+prendas ajenas, conformidad, cierre, reportes con/sin datos, filtros, restricciones,
+metadatos de autorización y reversión ante fallo de auditoría.
+El adaptador SQLite elimina únicamente los hints SQL Server en las pruebas.
+No demuestra la concurrencia ni la migración en SQL Server.
+Compilación Release: cero advertencias y cero errores.
+Entity Framework: sin cambios de modelo pendientes de migración.
+Script idempotente de migración generado correctamente.
+
+COMPROBACIONES PENDIENTES EN SQL SERVER Y NAVEGADOR
+1. Aplicar la migración en una copia de la base y comprobar pagos anteriores.
+2. Probar como Administrador y RecepcionVentas las pantallas descritas arriba.
+3. Intentar dos pagos simultáneos cuyo acumulado supere el saldo: solo debe
+   admitirse el que no lo supere. Los servicios bloquean el pedido mediante
+   UPDLOCK/HOLDLOCK y transacción Serializable.
+4. Repetir con dos entregas que conjuntamente superen las cantidades pendientes.
+5. Verificar login, catálogos, cotización, producción, inventario y compras
+   en la base real; no se afirma una revisión visual completa de esas pantallas.

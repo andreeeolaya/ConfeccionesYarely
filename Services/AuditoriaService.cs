@@ -1,4 +1,4 @@
-﻿using ConfeccionesYarely.Data;
+using ConfeccionesYarely.Data;
 using ConfeccionesYarely.Models;
 using System.Security.Claims;
 
@@ -46,6 +46,7 @@ namespace ConfeccionesYarely.Services
             var bitacora = new Bitacora
             {
                 IdUsuario = idUsuario,
+                UsuarioNombre = httpContext?.User.Identity?.Name,
                 Accion = accion,
                 Modulo = modulo,
                 Descripcion = descripcion,
