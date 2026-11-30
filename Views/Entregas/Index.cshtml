@@ -1,0 +1,37 @@
+@model ConfeccionesYarely.ViewModels.EntregaViewModel
+@{ ViewData["Title"] = "Entregas del pedido " + Model.PedidoId; }
+<h2>Entregas del pedido #@Model.PedidoId</h2>
+<p>@Model.Pedido?.Cliente?.Nombre · @Model.Pedido?.Estado</p>
+<a asp-controller="Pedidos" asp-action="Details" asp-route-id="@Model.PedidoId">Volver al pedido</a>
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+@if (TempData["Exito"] != null) { <div class="alert alert-success">@TempData["Exito"]</div> }
+@if (Model.Pedido?.Estado == "Listo para entrega") {
+<form asp-action="Registrar" method="post" class="my-4">
+<input asp-for="PedidoId" type="hidden" />
+<table class="table"><thead><tr><th>Prenda / talla / color</th><th>Pendiente</th><th>Entregar</th></tr></thead><tbody>
+@for (var i = 0; i < Model.Lineas.Count; i++) {
+<tr><td>@Model.Lineas[i].Descripcion<input asp-for="Lineas[i].DetallePedidoId" type="hidden" /></td><td>@Model.Lineas[i].Pendiente</td>
+<td><input asp-for="Lineas[i].Cantidad" min="0" max="@Model.Lineas[i].Pendiente" class="form-control" aria-label="Cantidad a entregar" /></td></tr>
+}
+</tbody></table>
+<p>Para una entrega total, ingrese todas las cantidades pendientes. Para una parcial, indique solo las unidades que se entregan.</p>
+<label asp-for="RecibidoPor"></label><input asp-for="RecibidoPor" class="form-control" required maxlength="120" />
+<label asp-for="Observaciones"></label><textarea asp-for="Observaciones" class="form-control" maxlength="500"></textarea>
+<label class="my-3"><input asp-for="Conformidad" /> El receptor manifiesta su conformidad</label><br />
+<button class="btn btn-primary">Registrar entrega</button>
+</form>
+<form asp-action="Cerrar" method="post" class="my-3"><input name="pedidoId" value="@Model.PedidoId" type="hidden" /><button class="btn btn-success">Cerrar pedido entregado y pagado</button></form>
+}
+<h3>Historial de entregas</h3>
+@if (Model.Historial.Count == 0) { <p>No hay entregas registradas.</p> }
+@foreach (var entrega in Model.Historial) {
+<div class="card my-3"><div class="card-body">
+<h4>Entrega #@entrega.Id · @entrega.FechaEntrega.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</h4>
+<p>Responsable: @entrega.Responsable?.NombreCompleto · Recibió: @entrega.RecibidoPor</p>
+<ul>@foreach (var linea in entrega.Detalles) { <li>@Model.Lineas.FirstOrDefault(l => l.DetallePedidoId == linea.DetallePedidoId)?.Descripcion: @linea.Cantidad unidades</li> }</ul>
+<p>Conformidad: @(entrega.Conformidad ? "Sí" : "Pendiente") · @entrega.Observaciones</p>
+@if (!entrega.Conformidad && Model.Pedido?.Estado == "Listo para entrega") {
+<form asp-action="ConfirmarConformidad" method="post"><input name="id" value="@entrega.Id" type="hidden" /><input name="pedidoId" value="@Model.PedidoId" type="hidden" /><button class="btn btn-outline-success">Registrar conformidad del receptor</button></form>
+}
+</div></div>
+}

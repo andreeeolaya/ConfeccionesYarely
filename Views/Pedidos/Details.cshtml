@@ -1,4 +1,4 @@
-﻿@model ConfeccionesYarely.Models.Pedido
+@model ConfeccionesYarely.Models.Pedido
 
 @{
     ViewData["Title"] = $"Pedido #{Model.Id}";
@@ -8,7 +8,7 @@
 
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">Pedido #@Model.Id — <span class="badge bg-dark">@Model.Estado</span></h2>
+        <a asp-controller="Entregas" asp-action="Index" asp-route-pedidoId="@Model.Id" class="btn btn-outline-primary">Gestión de entregas</a><h2 class="mb-0">Pedido #@Model.Id — <span class="badge bg-dark">@Model.Estado</span></h2>
         <div>
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark">Editar cabecera</a>
             <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
@@ -134,7 +134,7 @@
                 <input type="hidden" name="pedidoId" value="@Model.Id" />
 
                 <div class="col-md-3">
-                    <label for="montoAnticipo" class="form-label">Monto anticipo</label>
+                    <label for="tipoPago" class="form-label">Tipo</label><select id="tipoPago" name="tipo" class="form-select"><option>Adelanto</option><option>Abono</option></select><label for="montoAnticipo" class="form-label">Monto del pago</label>
                     <input id="montoAnticipo" name="monto" type="number" step="0.01" min="0.01" class="form-control" required />
                 </div>
 
@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="col-md-2">
-                    <button type="submit" class="btn btn-success w-100">Registrar anticipo</button>
+                    <button type="submit" class="btn btn-success w-100">Registrar pago</button>
                 </div>
             </form>
 
@@ -176,16 +176,15 @@
                             {
                                 <tr>
                                     <td>@pago.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                                    <td>@pago.Metodo</td>
+                                    <td>@pago.Metodo — @pago.Tipo<br />@(pago.Anulado ? "Anulado: " + pago.MotivoAnulacion : "Vigente")</td>
                                     <td>@(pago.Observacion ?? "-")</td>
                                     <td class="text-end">@pago.Monto.ToString("0.00")</td>
                                     <td class="text-end">
-                                        <form asp-controller="Pagos" asp-action="EliminarPago" method="post" class="d-inline">
+                                        @if (!pago.Anulado && User.IsInRole("Administrador")) { <form asp-controller="Pagos" asp-action="EliminarPago" method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@pago.Id" />
                                             <input type="hidden" name="pedidoId" value="@Model.Id" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
-                                        </form>
+                                            <input name="motivo" required maxlength="200" placeholder="Motivo de anulación" aria-label="Motivo de anulación" /><button type="submit" class="btn btn-sm btn-outline-danger">Anular</button></form> }
                                     </td>
                                 </tr>
                             }
@@ -328,3 +327,6 @@
         </table>
     </div>
 </div>
+
+
+
