@@ -1,14 +1,16 @@
-﻿using ConfeccionesYarely.Constants;
+using ConfeccionesYarely.Constants;
 using ConfeccionesYarely.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace ConfeccionesYarely.Data
 {
-    public class YarelyDbContext : DbContext
+    public partial class YarelyDbContext : DbContext
     {
-        public YarelyDbContext(DbContextOptions<YarelyDbContext> options)
+        private readonly IHttpContextAccessor? _http;
+        public YarelyDbContext(DbContextOptions<YarelyDbContext> options, IHttpContextAccessor? http = null)
             : base(options)
         {
+            _http = http;
         }
 
         public DbSet<Rol> Roles { get; set; }
@@ -22,6 +24,8 @@ namespace ConfeccionesYarely.Data
         public DbSet<Talla> Tallas { get; set; }
         public DbSet<Color> Colores { get; set; }
         public DbSet<Pago> Pagos => Set<Pago>();
+        public DbSet<Entrega> Entregas => Set<Entrega>();
+        public DbSet<DetalleEntrega> DetallesEntrega => Set<DetalleEntrega>();
 
         public DbSet<Pedido> Pedidos { get; set; }
         public DbSet<DetallePedido> DetallesPedido { get; set; }
@@ -320,10 +324,31 @@ namespace ConfeccionesYarely.Data
             modelBuilder.Entity<Pago>(entity =>
             {
                 entity.Property(p => p.Monto).HasColumnType("decimal(18,2)");
+                entity.HasOne(p => p.RegistradoPor).WithMany().HasForeignKey(p => p.RegistradoPorId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(p => p.AnuladoPor).WithMany().HasForeignKey(p => p.AnuladoPorId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(p => new { p.PedidoId, p.Anulado });
+                entity.ToTable(t => {
+                    t.HasCheckConstraint("CK_Pago_Monto", "[Monto] > 0");
+                    t.HasCheckConstraint("CK_Pago_Tipo", "[Tipo] IN ('Adelanto','Abono')");
+                });
                 entity.HasOne(p => p.Pedido)
                       .WithMany()
                       .HasForeignKey(p => p.PedidoId)
-                      .OnDelete(DeleteBehavior.Cascade);
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<Entrega>(entity =>
+            {
+                entity.HasOne(e => e.Pedido).WithMany().HasForeignKey(e => e.PedidoId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Responsable).WithMany().HasForeignKey(e => e.ResponsableId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(e => new { e.PedidoId, e.FechaEntrega });
+                entity.ToTable(t => t.HasCheckConstraint("CK_Entrega_Receptor", "LEN(LTRIM(RTRIM([RecibidoPor]))) > 0"));
+            });
+            modelBuilder.Entity<DetalleEntrega>(entity =>
+            {
+                entity.HasOne(e => e.Entrega).WithMany(e => e.Detalles).HasForeignKey(e => e.EntregaId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.DetallePedido).WithMany().HasForeignKey(e => e.DetallePedidoId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(e => new { e.EntregaId, e.DetallePedidoId }).IsUnique();
+                entity.ToTable(t => t.HasCheckConstraint("CK_DetalleEntrega_Cantidad", "[Cantidad] > 0"));
             });
             modelBuilder.Entity<OrdenProduccion>(entity =>
             {
@@ -601,3 +626,5 @@ namespace ConfeccionesYarely.Data
         }
     }
 }
+
+

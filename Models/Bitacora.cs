@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ConfeccionesYarely.Models
@@ -7,6 +7,14 @@ namespace ConfeccionesYarely.Models
     {
         [Key]
         public int IdBitacora { get; set; }
+        [StringLength(100)]
+        public string? Entidad { get; set; }
+        [StringLength(100)]
+        public string? RegistroId { get; set; }
+        [StringLength(100)]
+        public string? UsuarioNombre { get; set; }
+        [StringLength(2000)]
+        public string? CamposModificados { get; set; }
 
         public int? IdUsuario { get; set; }
 

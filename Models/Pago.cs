@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ConfeccionesYarely.Models
@@ -6,6 +6,16 @@ namespace ConfeccionesYarely.Models
     public class Pago
     {
         public int Id { get; set; }
+        [Required, StringLength(20)]
+        public string Tipo { get; set; } = "Adelanto";
+        public int? RegistradoPorId { get; set; }
+        public Usuario? RegistradoPor { get; set; }
+        public bool Anulado { get; set; }
+        public DateTime? FechaAnulacion { get; set; }
+        public int? AnuladoPorId { get; set; }
+        public Usuario? AnuladoPor { get; set; }
+        [StringLength(200)]
+        public string? MotivoAnulacion { get; set; }
 
         [Required]
         public int PedidoId { get; set; }
@@ -29,3 +39,4 @@ namespace ConfeccionesYarely.Models
         public string? Observacion { get; set; }
     }
 }
+

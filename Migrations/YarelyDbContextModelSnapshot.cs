@@ -87,6 +87,10 @@ namespace ConfeccionesYarely.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("CamposModificados")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<string>("Descripcion")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -94,6 +98,10 @@ namespace ConfeccionesYarely.Migrations
                     b.Property<string>("DireccionIp")
                         .HasMaxLength(45)
                         .HasColumnType("nvarchar(45)");
+
+                    b.Property<string>("Entidad")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("datetime2");
@@ -105,6 +113,14 @@ namespace ConfeccionesYarely.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("RegistroId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UsuarioNombre")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("IdBitacora");
 
@@ -368,6 +384,36 @@ namespace ConfeccionesYarely.Migrations
                     b.ToTable("DetallesCompra");
                 });
 
+            modelBuilder.Entity("ConfeccionesYarely.Models.DetalleEntrega", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DetallePedidoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EntregaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DetallePedidoId");
+
+                    b.HasIndex("EntregaId", "DetallePedidoId")
+                        .IsUnique();
+
+                    b.ToTable("DetallesEntrega", t =>
+                        {
+                            t.HasCheckConstraint("CK_DetalleEntrega_Cantidad", "[Cantidad] > 0");
+                        });
+                });
+
             modelBuilder.Entity("ConfeccionesYarely.Models.DetallePedido", b =>
                 {
                     b.Property<int>("Id")
@@ -455,6 +501,47 @@ namespace ConfeccionesYarely.Migrations
                     b.ToTable("Diseños", t =>
                         {
                             t.HasCheckConstraint("CK_Diseño_Nombre", "LEN(LTRIM(RTRIM([Nombre]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Entrega", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Conformidad")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("FechaEntrega")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("PedidoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RecibidoPor")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("ResponsableId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResponsableId");
+
+                    b.HasIndex("PedidoId", "FechaEntrega");
+
+                    b.ToTable("Entregas", t =>
+                        {
+                            t.HasCheckConstraint("CK_Entrega_Receptor", "LEN(LTRIM(RTRIM([RecibidoPor]))) > 0");
                         });
                 });
 
@@ -679,6 +766,15 @@ namespace ConfeccionesYarely.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Anulado")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("AnuladoPorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FechaAnulacion")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("FechaPago")
                         .HasColumnType("datetime2");
 
@@ -690,6 +786,10 @@ namespace ConfeccionesYarely.Migrations
                     b.Property<decimal>("Monto")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("MotivoAnulacion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("Observacion")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -697,11 +797,28 @@ namespace ConfeccionesYarely.Migrations
                     b.Property<int>("PedidoId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("RegistradoPorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("PedidoId");
+                    b.HasIndex("AnuladoPorId");
 
-                    b.ToTable("Pagos");
+                    b.HasIndex("RegistradoPorId");
+
+                    b.HasIndex("PedidoId", "Anulado");
+
+                    b.ToTable("Pagos", t =>
+                        {
+                            t.HasCheckConstraint("CK_Pago_Monto", "[Monto] > 0");
+
+                            t.HasCheckConstraint("CK_Pago_Tipo", "[Tipo] IN ('Adelanto','Abono')");
+                        });
                 });
 
             modelBuilder.Entity("ConfeccionesYarely.Models.Pedido", b =>
@@ -1075,6 +1192,25 @@ namespace ConfeccionesYarely.Migrations
                     b.Navigation("Material");
                 });
 
+            modelBuilder.Entity("ConfeccionesYarely.Models.DetalleEntrega", b =>
+                {
+                    b.HasOne("ConfeccionesYarely.Models.DetallePedido", "DetallePedido")
+                        .WithMany()
+                        .HasForeignKey("DetallePedidoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ConfeccionesYarely.Models.Entrega", "Entrega")
+                        .WithMany("Detalles")
+                        .HasForeignKey("EntregaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DetallePedido");
+
+                    b.Navigation("Entrega");
+                });
+
             modelBuilder.Entity("ConfeccionesYarely.Models.DetallePedido", b =>
                 {
                     b.HasOne("ConfeccionesYarely.Models.Color", "Color")
@@ -1125,6 +1261,25 @@ namespace ConfeccionesYarely.Migrations
                     b.Navigation("AprobadoPor");
                 });
 
+            modelBuilder.Entity("ConfeccionesYarely.Models.Entrega", b =>
+                {
+                    b.HasOne("ConfeccionesYarely.Models.Pedido", "Pedido")
+                        .WithMany()
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ConfeccionesYarely.Models.Usuario", "Responsable")
+                        .WithMany()
+                        .HasForeignKey("ResponsableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Pedido");
+
+                    b.Navigation("Responsable");
+                });
+
             modelBuilder.Entity("ConfeccionesYarely.Models.MovimientoInventario", b =>
                 {
                     b.HasOne("ConfeccionesYarely.Models.Compra", "Compra")
@@ -1170,13 +1325,27 @@ namespace ConfeccionesYarely.Migrations
 
             modelBuilder.Entity("ConfeccionesYarely.Models.Pago", b =>
                 {
+                    b.HasOne("ConfeccionesYarely.Models.Usuario", "AnuladoPor")
+                        .WithMany()
+                        .HasForeignKey("AnuladoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ConfeccionesYarely.Models.Pedido", "Pedido")
                         .WithMany()
                         .HasForeignKey("PedidoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ConfeccionesYarely.Models.Usuario", "RegistradoPor")
+                        .WithMany()
+                        .HasForeignKey("RegistradoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AnuladoPor");
+
                     b.Navigation("Pedido");
+
+                    b.Navigation("RegistradoPor");
                 });
 
             modelBuilder.Entity("ConfeccionesYarely.Models.Pedido", b =>
@@ -1213,6 +1382,11 @@ namespace ConfeccionesYarely.Migrations
                 });
 
             modelBuilder.Entity("ConfeccionesYarely.Models.Compra", b =>
+                {
+                    b.Navigation("Detalles");
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Entrega", b =>
                 {
                     b.Navigation("Detalles");
                 });
