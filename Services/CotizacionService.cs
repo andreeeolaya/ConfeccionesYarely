@@ -1,4 +1,4 @@
-﻿using ConfeccionesYarely.Models;
+using ConfeccionesYarely.Models;
 
 namespace ConfeccionesYarely.Services
 {
@@ -36,7 +36,7 @@ namespace ConfeccionesYarely.Services
 
             if (pagos != null)
             {
-                decimal totalPagado = Math.Round(pagos.Sum(p => p.Monto), 2, MidpointRounding.AwayFromZero);
+                decimal totalPagado = Math.Round(pagos.Where(p => !p.Anulado).Sum(p => p.Monto), 2, MidpointRounding.AwayFromZero);
                 pedido.Adelanto = totalPagado > pedido.Total ? pedido.Total : totalPagado;
             }
             else if (pedido.Adelanto > pedido.Total)
@@ -47,9 +47,10 @@ namespace ConfeccionesYarely.Services
 
         public decimal CalcularSaldoPendiente(decimal total, IEnumerable<Pago>? pagos = null)
         {
-            decimal totalPagado = pagos?.Sum(p => p.Monto) ?? 0m;
+            decimal totalPagado = pagos?.Where(p => !p.Anulado).Sum(p => p.Monto) ?? 0m;
             decimal saldo = total - totalPagado;
             return saldo > 0m ? Math.Round(saldo, 2, MidpointRounding.AwayFromZero) : 0m;
         }
     }
 }
+
