@@ -1,0 +1,18 @@
+@model ConfeccionesYarely.ViewModels.ReporteViewModel
+@{ ViewData["Title"] = "Reportes"; }
+<h2>Reportes</h2>
+<form method="get" class="row g-3 mb-4">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="col-md-4"><label asp-for="Tipo">Reporte</label><select asp-for="Tipo" class="form-select">@foreach (var tipo in ConfeccionesYarely.Services.ReporteService.Tipos) { <option value="@tipo">@tipo</option> }</select></div>
+<div class="col-md-4"><label asp-for="Buscar">Cliente, responsable, proveedor o material</label><input asp-for="Buscar" class="form-control" maxlength="120" /></div>
+<div class="col-md-4"><label asp-for="Estado">Estado exacto (opcional)</label><input asp-for="Estado" class="form-control" maxlength="40" /></div>
+<div class="col-md-3"><label asp-for="Desde"></label><input asp-for="Desde" class="form-control" /></div>
+<div class="col-md-3"><label asp-for="Hasta"></label><input asp-for="Hasta" class="form-control" /></div>
+<div class="col-12"><button class="btn btn-primary">Consultar</button> <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a></div>
+</form>
+<p>@Model.Nota</p>
+@if (Model.LimiteAlcanzado) { <div class="alert alert-warning">Se muestran las primeras 500 filas. Refine los filtros para consultar el resto.</div> }
+<div class="table-responsive"><table class="table table-striped"><thead><tr>@foreach (var c in Model.Columnas) { <th>@c</th> }</tr></thead><tbody>
+@foreach (var fila in Model.Filas) { <tr>@foreach (var valor in fila) { <td>@valor</td> }</tr> }
+</tbody></table></div>
+@if (Model.Filas.Count == 0 && ViewData.ModelState.IsValid) { <p>No hay resultados para estos filtros.</p> }

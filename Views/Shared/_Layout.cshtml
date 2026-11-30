@@ -1,4 +1,4 @@
-﻿@using System.Security.Claims
+@using System.Security.Claims
 
 <!DOCTYPE html>
 <html lang="es">
@@ -40,6 +40,10 @@
                      class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
 
                     <ul class="navbar-nav flex-grow-1">
+                        @if (User.IsInRole("Administrador") || User.IsInRole("RecepcionVentas")) {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reportes" asp-action="Index">Reportes</a></li>
+                        }
+                        
 
                         <li class="nav-item">
                             <a class="nav-link text-dark"
@@ -188,3 +192,5 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
+
