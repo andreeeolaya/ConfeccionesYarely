@@ -429,6 +429,9 @@ namespace ConfeccionesYarely.Migrations
                     b.Property<bool>("Aprobado")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("AprobadoPorId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Descripcion")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
@@ -446,6 +449,8 @@ namespace ConfeccionesYarely.Migrations
                         .HasColumnType("nvarchar(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AprobadoPorId");
 
                     b.ToTable("Diseños", t =>
                         {
@@ -713,16 +718,32 @@ namespace ConfeccionesYarely.Migrations
                     b.Property<int>("ClienteId")
                         .HasColumnType("int");
 
+                    b.Property<bool?>("CotizacionAceptada")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("FechaCotizacion")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("FechaEntrega")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaRespuestaCotizacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaVencimientoCotizacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MotivoRechazoCotizacion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("Observaciones")
                         .HasMaxLength(300)
@@ -1093,6 +1114,15 @@ namespace ConfeccionesYarely.Migrations
                     b.Navigation("Prenda");
 
                     b.Navigation("Talla");
+                });
+
+            modelBuilder.Entity("ConfeccionesYarely.Models.Diseño", b =>
+                {
+                    b.HasOne("ConfeccionesYarely.Models.Usuario", "AprobadoPor")
+                        .WithMany()
+                        .HasForeignKey("AprobadoPorId");
+
+                    b.Navigation("AprobadoPor");
                 });
 
             modelBuilder.Entity("ConfeccionesYarely.Models.MovimientoInventario", b =>

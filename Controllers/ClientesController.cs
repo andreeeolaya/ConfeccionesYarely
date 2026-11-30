@@ -53,6 +53,7 @@ namespace ConfeccionesYarely.Controllers
             return View(cliente);
         }
 
+        [Authorize(Roles = "Administrador,RecepcionVentas,Produccion")]
         public IActionResult Create()
         {
             return View(new Cliente { Activo = true });
@@ -60,6 +61,7 @@ namespace ConfeccionesYarely.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,RecepcionVentas,Produccion")]
         public async Task<IActionResult> Create(Cliente cliente)
         {
             if (!ModelState.IsValid)
@@ -77,6 +79,7 @@ namespace ConfeccionesYarely.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Administrador,RecepcionVentas,Produccion")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -95,6 +98,7 @@ namespace ConfeccionesYarely.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,RecepcionVentas,Produccion")]
         public async Task<IActionResult> Edit(int id, Cliente cliente)
         {
             if (id != cliente.Id)
@@ -123,6 +127,7 @@ namespace ConfeccionesYarely.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Administrador,RecepcionVentas,Produccion")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -144,6 +149,7 @@ namespace ConfeccionesYarely.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,RecepcionVentas,Produccion")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var cliente = await _context.Clientes.FindAsync(id);

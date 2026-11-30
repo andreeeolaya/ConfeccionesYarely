@@ -36,6 +36,23 @@ namespace ConfeccionesYarely.Models
         [StringLength(300)]
         public string? Observaciones { get; set; }
 
+        [Display(Name = "Fecha de cotización")]
+        public DateTime? FechaCotizacion { get; set; }
+
+        [DataType(DataType.Date)]
+        [Display(Name = "Vencimiento de cotización")]
+        public DateTime? FechaVencimientoCotizacion { get; set; }
+
+        [Display(Name = "Cotización aceptada")]
+        public bool? CotizacionAceptada { get; set; }
+
+        [Display(Name = "Fecha de respuesta")]
+        public DateTime? FechaRespuestaCotizacion { get; set; }
+
+        [StringLength(250)]
+        [Display(Name = "Motivo de rechazo")]
+        public string? MotivoRechazoCotizacion { get; set; }
+
         public ICollection<DetallePedido> Detalles { get; set; } = new List<DetallePedido>();
     }
 }

@@ -52,6 +52,7 @@ namespace ConfeccionesYarely.Controllers
             return View(categoria);
         }
 
+        [Authorize(Roles = "Administrador,Produccion")]
         public IActionResult Create()
         {
             return View(new CategoriaPrenda { Activo = true });
@@ -59,6 +60,7 @@ namespace ConfeccionesYarely.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,Produccion")]
         public async Task<IActionResult> Create(CategoriaPrenda categoria)
         {
             if (!ModelState.IsValid)
@@ -74,6 +76,7 @@ namespace ConfeccionesYarely.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Administrador,Produccion")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -92,6 +95,7 @@ namespace ConfeccionesYarely.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,Produccion")]
         public async Task<IActionResult> Edit(int id, CategoriaPrenda categoria)
         {
             if (id != categoria.Id)
@@ -118,6 +122,7 @@ namespace ConfeccionesYarely.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Administrador,Produccion")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -139,6 +144,7 @@ namespace ConfeccionesYarely.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,Produccion")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var categoria = await _context.CategoriasPrenda.FindAsync(id);
