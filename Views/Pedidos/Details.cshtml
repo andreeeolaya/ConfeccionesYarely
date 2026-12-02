@@ -2,15 +2,83 @@
 
 @{
     ViewData["Title"] = $"Pedido #{Model.Id}";
-    var saldo = ViewBag.SaldoPendiente is decimal sp ? sp : Math.Max(0m, Model.Total - Model.Adelanto);
-    var pagosLista = ViewBag.Pagos as IEnumerable<ConfeccionesYarely.Models.Pago> ?? Enumerable.Empty<ConfeccionesYarely.Models.Pago>();
+
+    var pagosLista = ViewBag.Pagos as IEnumerable<ConfeccionesYarely.Models.Pago>
+        ?? Enumerable.Empty<ConfeccionesYarely.Models.Pago>();
+
+    var totalPagado = pagosLista.Sum(p => p.Monto);
+
+    var saldo = ViewBag.SaldoPendiente is decimal sp
+        ? sp
+        : Math.Max(0m, Model.Total - totalPagado);
+
+    var entregasLista = ViewBag.Entregas as IEnumerable<ConfeccionesYarely.Models.Entrega>
+    ?? Enumerable.Empty<ConfeccionesYarely.Models.Entrega>();
+
+    var entregasPorDetalle = entregasLista
+        .GroupBy(e => e.DetallePedidoId)
+        .ToDictionary(g => g.Key, g => g.Sum(e => e.CantidadEntregada));
+
+    var totalPrendas = Model.Detalles.Sum(d => d.Cantidad);
+
+    var totalEntregado = entregasLista.Sum(e => e.CantidadEntregada);
+
+    var totalPendienteEntrega = Math.Max(0, totalPrendas - totalEntregado);
+
+    var listoParaCierre = Model.Estado == "Listo para entrega";
+    var prendasValidas = Model.Detalles.Any() &&
+        Model.Detalles.All(d => d.Cantidad > 0 && d.PrecioUnitario > 0m);
+    var entregasCompletas = prendasValidas && Model.Detalles.All(d =>
+        entregasPorDetalle.TryGetValue(d.Id, out var entregado) && entregado == d.Cantidad);
+    var entregasConformes = entregasLista.Any() &&
+        entregasLista.All(e => e.ConformidadCliente);
+    var pagoCompleto = Model.Total > 0m && saldo == 0m && totalPagado == Model.Total;
+    var importesVisiblesConsistentes = Model.Total > 0m &&
+        pagosLista.All(p => p.Monto > 0m) && totalPagado <= Model.Total;
+    var permisoGestion = User.IsInRole("Administrador") || User.IsInRole("RecepcionVentas");
+    var permisoCierre = permisoGestion;
+    var permisoCambiarEstado = permisoGestion || User.IsInRole("Produccion");
+    var puedeEditar = permisoGestion && (Model.Estado == "Recibido" || Model.Estado == "Cotizado");
+    var puedeCotizar = puedeEditar && prendasValidas && Model.Total > 0m;
+    var puedeEliminarPago = puedeEditar;
+    // Mismas transiciones del controlador; Entregado se gestiona exclusivamente en el cierre.
+    var destinosPermitidos = Model.Estado switch
+    {
+        "Recibido" => new[] { "Cotizado", "Confirmado", "Cancelado" },
+        "Cotizado" => new[] { "Confirmado", "En producción", "Cancelado" },
+        "Confirmado" => new[] { "En producción", "Cancelado" },
+        "En producción" => new[] { "Control de calidad", "Listo para entrega", "Cancelado" },
+        "Control de calidad" => new[] { "Listo para entrega", "En producción" },
+        _ => System.Array.Empty<string>()
+    };
+    var puedeCerrar = listoParaCierre && prendasValidas && entregasCompletas &&
+        entregasConformes && pagoCompleto && importesVisiblesConsistentes && permisoCierre;
+    var estadosCambio = destinosPermitidos
+        .Select(estado => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+        {
+            Value = estado,
+            Text = estado
+        })
+        .ToList();
+    var reglasCierre = new[]
+    {
+        (Cumple: listoParaCierre, Texto: "Pedido listo para entrega"),
+        (Cumple: prendasValidas, Texto: "Prendas registradas y válidas"),
+        (Cumple: entregasCompletas, Texto: "Todas las prendas entregadas por detalle"),
+        (Cumple: entregasConformes, Texto: "Todas las entregas con conformidad"),
+        (Cumple: pagoCompleto, Texto: "Pago completo del pedido"),
+        (Cumple: importesVisiblesConsistentes, Texto: "Importes visibles consistentes")
+    };
 }
 
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="mb-0">Pedido #@Model.Id — <span class="badge bg-dark">@Model.Estado</span></h2>
         <div>
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark">Editar cabecera</a>
+            @if (puedeEditar)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark">Editar cabecera</a>
+            }
             <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
         </div>
     </div>
@@ -30,6 +98,25 @@
         <div class="alert alert-danger">@TempData["ErrorPago"]</div>
     }
 
+    @if (TempData["ExitoPago"] != null)
+    {
+        <div class="alert alert-success">@TempData["ExitoPago"]</div>
+    }
+
+    @if (TempData["ErrorEntrega"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorEntrega"]
+        </div>
+    }
+
+    @if (TempData["ExitoEntrega"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["ExitoEntrega"]
+        </div>
+    }
+
     <div class="card mb-4">
         <div class="card-body">
             <dl class="row mb-0">
@@ -45,11 +132,20 @@
                 <dt class="col-sm-3">Total</dt>
                 <dd class="col-sm-9">@Model.Total.ToString("0.00")</dd>
 
-                <dt class="col-sm-3">Adelanto</dt>
-                <dd class="col-sm-9">@Model.Adelanto.ToString("0.00")</dd>
+                <dt class="col-sm-3">Total pagado</dt>
+                <dd class="col-sm-9">@totalPagado.ToString("0.00")</dd>
 
                 <dt class="col-sm-3">Saldo pendiente</dt>
-                <dd class="col-sm-9"><strong>@saldo.ToString("0.00")</strong></dd>
+                <dd class="col-sm-9">
+                    <strong>@saldo.ToString("0.00")</strong>
+
+                    @if (totalPagado > Model.Total)
+                    {
+                        <span class="badge bg-danger ms-2">
+                            Revisar importes
+                        </span>
+                    }
+                </dd>
 
                 <dt class="col-sm-3">Observaciones</dt>
                 <dd class="col-sm-9">@(Model.Observaciones ?? "-")</dd>
@@ -59,10 +155,12 @@
                     @if (Model.FechaCotizacion.HasValue)
                     {
                         <span>Emitida: @Model.FechaCotizacion.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+
                         @if (Model.FechaVencimientoCotizacion.HasValue)
                         {
                             <span> | Vence: @Model.FechaVencimientoCotizacion.Value.ToString("dd/MM/yyyy")</span>
                         }
+
                         @if (Model.CotizacionAceptada == true)
                         {
                             <span class="badge bg-success ms-1">Aceptada</span>
@@ -70,6 +168,7 @@
                         else if (Model.CotizacionAceptada == false)
                         {
                             <span class="badge bg-danger ms-1">Rechazada</span>
+
                             @if (!string.IsNullOrWhiteSpace(Model.MotivoRechazoCotizacion))
                             {
                                 <span> (@Model.MotivoRechazoCotizacion)</span>
@@ -89,74 +188,189 @@
         </div>
     </div>
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5 class="card-title mb-3">Gestión de cotización</h5>
-            <div class="row g-2 align-items-center">
-                <div class="col-auto">
-                    <form asp-action="Cotizar" method="post" class="d-inline-flex gap-2 align-items-center">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="id" value="@Model.Id" />
-                        <label for="diasVigencia" class="col-form-label">Vigencia (días):</label>
-                        <input id="diasVigencia" name="diasVigencia" type="number" min="1" max="90" value="7" class="form-control" style="width: 80px;" />
-                        <button type="submit" class="btn btn-primary">Generar cotización</button>
-                    </form>
+    @if (puedeCotizar || (permisoGestion && Model.Estado == "Cotizado"))
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Gestión de cotización</h5>
+
+                <div class="row g-2 align-items-center">
+                    @if (puedeCotizar)
+                    {
+                        <div class="col-auto">
+                            <form asp-action="Cotizar" method="post" class="d-inline-flex gap-2 align-items-center">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="id" value="@Model.Id" />
+
+                                <label for="diasVigencia" class="col-form-label">Vigencia (días):</label>
+
+                                <input id="diasVigencia"
+                                       name="diasVigencia"
+                                       type="number"
+                                       min="1"
+                                       max="90"
+                                       value="7"
+                                       class="form-control"
+                                       style="width: 80px;" />
+
+                                <button type="submit" class="btn btn-primary">
+                                    Generar cotización
+                                </button>
+                            </form>
+                        </div>
+                    }
+
+                    @if (Model.Estado == "Cotizado")
+                    {
+                        <div class="col-auto">
+                            <form asp-action="AceptarCotizacion" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="id" value="@Model.Id" />
+
+                                <button type="submit" class="btn btn-success">
+                                    Aceptar cotización
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="col-auto">
+                            <form asp-action="RechazarCotizacion" method="post" class="d-inline-flex gap-2 align-items-center">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="id" value="@Model.Id" />
+
+                                <input name="motivo"
+                                       type="text"
+                                       placeholder="Motivo (opcional)"
+                                       class="form-control"
+                                       style="width: 200px;" />
+
+                                <button type="submit" class="btn btn-outline-danger">
+                                    Rechazar cotización
+                                </button>
+                            </form>
+                        </div>
+                    }
                 </div>
-
-                @if (Model.Estado == "Cotizado")
-                {
-                    <div class="col-auto">
-                        <form asp-action="AceptarCotizacion" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@Model.Id" />
-                            <button type="submit" class="btn btn-success">Aceptar cotización</button>
-                        </form>
-                    </div>
-
-                    <div class="col-auto">
-                        <form asp-action="RechazarCotizacion" method="post" class="d-inline-flex gap-2 align-items-center">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@Model.Id" />
-                            <input name="motivo" type="text" placeholder="Motivo (opcional)" class="form-control" style="width: 200px;" />
-                            <button type="submit" class="btn btn-outline-danger">Rechazar cotización</button>
-                        </form>
-                    </div>
-                }
             </div>
         </div>
-    </div>
+    }
 
     <div class="card mb-4">
         <div class="card-body">
-            <h5 class="card-title mb-3">Registro de anticipos y pagos</h5>
-            <form asp-controller="Pagos" asp-action="RegistrarAnticipo" method="post" class="row g-2 align-items-end mb-3">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="pedidoId" value="@Model.Id" />
+            <h5 class="card-title mb-3">Registro de pagos</h5>
 
-                <div class="col-md-3">
-                    <label for="montoAnticipo" class="form-label">Monto anticipo</label>
-                    <input id="montoAnticipo" name="monto" type="number" step="0.01" min="0.01" class="form-control" required />
-                </div>
+            @if (saldo > 0 && Model.Total > 0 &&
+                 Model.Estado != "Cancelado" &&
+                 Model.Estado != "Entregado" &&
+                 permisoGestion)
+            {
+                <form asp-controller="Pagos"
+                      asp-action="RegistrarPago"
+                      method="post"
+                      class="row g-2 align-items-end mb-3">
 
-                <div class="col-md-3">
-                    <label for="metodoPago" class="form-label">Método</label>
-                    <select id="metodoPago" name="metodo" class="form-select">
-                        <option value="Efectivo">Efectivo</option>
-                        <option value="Yape / Plin">Yape / Plin</option>
-                        <option value="Transferencia">Transferencia</option>
-                        <option value="Tarjeta">Tarjeta</option>
-                    </select>
-                </div>
+                    @Html.AntiForgeryToken()
 
-                <div class="col-md-4">
-                    <label for="observacionPago" class="form-label">Observación</label>
-                    <input id="observacionPago" name="observacion" type="text" placeholder="Ej. Adelanto 50%" class="form-control" />
-                </div>
+                    <input type="hidden" name="pedidoId" value="@Model.Id" />
 
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-success w-100">Registrar anticipo</button>
+                    <div class="col-md-4">
+                        <label for="tipoPago" class="form-label">Tipo de pago</label>
+
+                        <select id="tipoPago"
+                                name="tipoPago"
+                                class="form-select"
+                                required>
+                            <option value="Anticipo">Anticipo</option>
+                            <option value="Abono">Abono</option>
+                            <option value="Pago final">Pago final</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="montoPago" class="form-label">Monto</label>
+
+                        <input id="montoPago"
+                               name="monto"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               max="@saldo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                               class="form-control"
+                               required />
+
+                        <small class="text-muted">
+                            Saldo disponible: S/ @saldo.ToString("0.00")
+                        </small>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="metodoPago" class="form-label">Método</label>
+
+                        <select id="metodoPago"
+                                name="metodo"
+                                class="form-select"
+                                required>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Yape / Plin">Yape / Plin</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="numeroReferencia" class="form-label">
+                            Número de referencia
+                        </label>
+
+                        <input id="numeroReferencia"
+                               name="numeroReferencia"
+                               type="text"
+                               maxlength="100"
+                               placeholder="Número de operación"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="observacionPago" class="form-label">
+                            Observación
+                        </label>
+
+                        <input id="observacionPago"
+                               name="observacion"
+                               type="text"
+                               maxlength="200"
+                               placeholder="Descripción del pago"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-success w-100">
+                            Registrar pago
+                        </button>
+                    </div>
+                </form>
+            }
+            else if (Model.Total > 0 && saldo <= 0)
+            {
+                <div class="alert alert-success">
+                    El pedido no tiene saldo pendiente.
                 </div>
-            </form>
+            }
+            else if (Model.Total <= 0)
+            {
+                <div class="alert alert-warning">
+                    Agregue prendas al pedido antes de registrar pagos.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-secondary">
+                    No está disponible el registro de pagos.
+                </div>
+            }
 
             @if (pagosLista.Any())
             {
@@ -165,104 +379,582 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Fecha</th>
+                                <th>Tipo de pago</th>
                                 <th>Método</th>
+                                <th>Referencia</th>
+                                <th>Responsable</th>
                                 <th>Observación</th>
                                 <th class="text-end">Monto</th>
-                                <th class="text-end">Acción</th>
+                                @if (puedeEliminarPago)
+                                {
+                                    <th class="text-end">Acción</th>
+                                }
                             </tr>
                         </thead>
+
                         <tbody>
                             @foreach (var pago in pagosLista)
                             {
                                 <tr>
-                                    <td>@pago.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                                    <td>@pago.Metodo</td>
-                                    <td>@(pago.Observacion ?? "-")</td>
-                                    <td class="text-end">@pago.Monto.ToString("0.00")</td>
-                                    <td class="text-end">
-                                        <form asp-controller="Pagos" asp-action="EliminarPago" method="post" class="d-inline">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@pago.Id" />
-                                            <input type="hidden" name="pedidoId" value="@Model.Id" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
-                                        </form>
+                                    <td>
+                                        @pago.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
                                     </td>
+
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @pago.TipoPago
+                                        </span>
+                                    </td>
+
+                                    <td>@pago.Metodo</td>
+
+                                    <td>@(pago.NumeroReferencia ?? "-")</td>
+                                    <td>@(pago.RegistradoPor?.NombreCompleto ?? "Sin registro")</td>
+                                    <td>@(pago.Observacion ?? "-")</td>
+
+                                    <td class="text-end">
+                                        @pago.Monto.ToString("0.00")
+                                    </td>
+
+                                    @if (puedeEliminarPago)
+                                    {
+                                        <td class="text-end">
+                                            @if (puedeEliminarPago)
+                                            {
+                                                <form asp-controller="Pagos"
+                                                      asp-action="EliminarPago"
+                                                      method="post"
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('¿Desea eliminar este pago?');">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@pago.Id" />
+
+                                                    <input type="hidden"
+                                                           name="pedidoId"
+                                                           value="@Model.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger">
+                                                        Quitar
+                                                    </button>
+                                                </form>
+                                            }
+                                        </td>
+                                    }
                                 </tr>
                             }
                         </tbody>
+
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="6" class="text-end">
+                                    Total pagado
+                                </th>
+
+                                <th class="text-end">
+                                    @pagosLista.Sum(p => p.Monto).ToString("0.00")
+                                </th>
+
+                                @if (puedeEliminarPago)
+                                {
+                                    <th></th>
+                                }
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             }
             else
             {
-                <p class="text-muted mb-0">Aún no hay anticipos registrados para este pedido.</p>
+                <p class="text-muted mb-0">
+                    Aún no hay pagos registrados para este pedido.
+                </p>
             }
         </div>
     </div>
 
-    <form asp-action="CambiarEstado" method="post" class="row g-2 align-items-center mb-4">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="id" value="@Model.Id" />
-        <div class="col-auto">
-            <label for="nuevoEstado" class="col-form-label">Cambiar estado:</label>
-        </div>
-        <div class="col-md-3">
-            <select id="nuevoEstado" name="nuevoEstado" asp-items="ViewBag.Estados" class="form-select"></select>
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-dark">Actualizar estado</button>
-        </div>
-    </form>
+    <div class="card mb-4">
+        <div class="card-body">
 
-    <h4 class="mb-3">Agregar ítem de prenda</h4>
-    <form asp-action="AgregarDetalle" method="post" class="row g-2 mb-4">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="PedidoId" value="@Model.Id" />
+            <h5 class="card-title mb-3">Gestión de entregas</h5>
 
-        <div class="col-md-3">
-            <label class="form-label">Prenda</label>
-            <select name="PrendaId" asp-items="ViewBag.Prendas" class="form-select" required>
-                <option value="">-- Prenda --</option>
-            </select>
-        </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted">Total de prendas</div>
+                        <h4 class="mb-0">@totalPrendas</h4>
+                    </div>
+                </div>
 
-        <div class="col-md-2">
-            <label class="form-label">Talla</label>
-            <select name="TallaId" asp-items="ViewBag.Tallas" class="form-select" required>
-                <option value="">-- Talla --</option>
-            </select>
-        </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted">Prendas entregadas</div>
+                        <h4 class="text-success mb-0">@totalEntregado</h4>
+                    </div>
+                </div>
 
-        <div class="col-md-2">
-            <label class="form-label">Color</label>
-            <select name="ColorId" asp-items="ViewBag.Colores" class="form-select" required>
-                <option value="">-- Color --</option>
-            </select>
-        </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted">Prendas pendientes</div>
+                        <h4 class="text-danger mb-0">@totalPendienteEntrega</h4>
+                    </div>
+                </div>
+            </div>
 
-        <div class="col-md-2">
-            <label class="form-label">Diseño</label>
-            <select name="DiseñoId" asp-items="ViewBag.Diseños" class="form-select">
-                <option value="">-- Sin diseño --</option>
-            </select>
-        </div>
+            @if (Model.Estado == "Listo para entrega" &&
+                 totalPendienteEntrega > 0 &&
+                 permisoGestion)
+            {
+                <form asp-controller="Entregas"
+                      asp-action="RegistrarEntrega"
+                      method="post"
+                      class="row g-3 align-items-end mb-4">
 
-        <div class="col-md-1">
-            <label class="form-label">Cant.</label>
-            <input name="Cantidad" type="number" min="1" value="1" class="form-control" required />
-        </div>
+                    @Html.AntiForgeryToken()
 
-        <div class="col-md-2">
-            <label class="form-label">P. Unit. (opcional)</label>
-            <input name="PrecioUnitario" type="number" step="0.01" min="0" placeholder="Auto" class="form-control" />
-        </div>
+                    <input type="hidden"
+                           name="pedidoId"
+                           value="@Model.Id" />
 
-        <div class="col-12">
-            <button type="submit" class="btn btn-dark">Agregar detalle</button>
+                    <div class="col-md-6">
+                        <label for="detallePedidoId" class="form-label">
+                            Prenda a entregar
+                        </label>
+
+                        <select id="detallePedidoId"
+                                name="detallePedidoId"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                -- Seleccione una prenda --
+                            </option>
+
+                            @foreach (var detalle in Model.Detalles)
+                            {
+                                var cantidadEntregada =
+                                    entregasPorDetalle.TryGetValue(
+                                        detalle.Id, out var cantidad)
+                                    ? cantidad
+                                    : 0;
+
+                                var pendiente = Math.Max(
+                                    0, detalle.Cantidad - cantidadEntregada);
+
+                                if (pendiente > 0)
+                                {
+                                    <option value="@detalle.Id"
+                                            data-pendiente="@pendiente">
+                                        @(detalle.Prenda?.Nombre ?? "-") |
+                                        @(detalle.Talla?.Codigo ?? "-") |
+                                        @(detalle.Color?.Nombre ?? "-") |
+                                        Pendientes: @pendiente
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="cantidadEntregada" class="form-label">
+                            Cantidad
+                        </label>
+
+                        <input id="cantidadEntregada"
+                               name="cantidadEntregada"
+                               type="number"
+                               min="1"
+                               step="1"
+                               class="form-control"
+                               disabled
+                               required />
+
+                        <small id="cantidadDisponible" class="text-muted">
+                            Seleccione una prenda.
+                        </small>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="recibidoPor" class="form-label">
+                            Recibido por
+                        </label>
+
+                        <input id="recibidoPor"
+                               name="recibidoPor"
+                               type="text"
+                               maxlength="120"
+                               placeholder="Nombre del receptor"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="observacionesEntrega" class="form-label">
+                            Observaciones
+                        </label>
+
+                        <input id="observacionesEntrega"
+                               name="observaciones"
+                               type="text"
+                               maxlength="500"
+                               placeholder="Observaciones de la entrega"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-check mb-2">
+                            <input id="conformidadCliente"
+                                   name="conformidadCliente"
+                                   type="checkbox"
+                                   value="true"
+                                   class="form-check-input" />
+
+                            <label for="conformidadCliente"
+                                   class="form-check-label">
+                                Conformidad del cliente
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success">
+                            Registrar entrega
+                        </button>
+                    </div>
+                </form>
+            }
+            else if (totalPrendas == 0)
+            {
+                <div class="alert alert-warning">
+                    El pedido no contiene prendas para entregar.
+                </div>
+            }
+            else if (totalPendienteEntrega == 0)
+            {
+                <div class="alert alert-success">
+                    No quedan prendas pendientes de entrega.
+                </div>
+            }
+            else if (Model.Estado != "Listo para entrega")
+            {
+                <div class="alert alert-info">
+                    El pedido debe estar en estado "Listo para entrega"
+                    para registrar entregas.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-secondary">
+                    No tiene permisos para registrar entregas.
+                </div>
+            }
+
+            <h6 class="mb-3">Historial de entregas</h6>
+
+            @if (entregasLista.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Prenda</th>
+                                <th>Talla</th>
+                                <th>Color</th>
+                                <th>Cantidad</th>
+                                <th>Responsable</th>
+                                <th>Recibido por</th>
+                                <th>Conformidad</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var entrega in entregasLista)
+                            {
+                                <tr>
+                                    <td>
+                                        @entrega.FechaEntrega.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+
+                                    <td>
+                                        @(entrega.DetallePedido?.Prenda?.Nombre ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(entrega.DetallePedido?.Talla?.Codigo ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(entrega.DetallePedido?.Color?.Nombre ?? "-")
+                                    </td>
+
+                                    <td>@entrega.CantidadEntregada</td>
+
+                                    <td>
+                                        @(entrega.Responsable?.NombreCompleto ?? "-")
+                                    </td>
+
+                                    <td>@entrega.RecibidoPor</td>
+
+                                    <td>
+                                        @if (entrega.ConformidadCliente)
+                                        {
+                                            <span class="badge bg-success">
+                                                Conforme
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Sin conformidad
+                                            </span>
+
+                                            @if (Model.Estado == "Listo para entrega" &&
+                                                 permisoGestion)
+                                            {
+                                                <form asp-controller="Entregas"
+                                                      asp-action="ConfirmarConformidad"
+                                                      method="post"
+                                                      class="mt-2"
+                                                      onsubmit="return confirm('¿Confirma que el cliente ha otorgado su conformidad con esta entrega?');">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="entregaId"
+                                                           value="@entrega.Id" />
+
+                                                    <input type="hidden"
+                                                           name="pedidoId"
+                                                           value="@Model.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-success">
+                                                        Confirmar conformidad
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(entrega.Observaciones ?? "-")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="4" class="text-end">
+                                    Total entregado
+                                </th>
+
+                                <th>@totalEntregado</th>
+
+                                <th colspan="4"></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Aún no hay entregas registradas para este pedido.
+                </p>
+            }
+
         </div>
-    </form>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Cierre del pedido</h5>
+
+            @if (Model.Estado == "Entregado")
+            {
+                <div class="alert alert-success mb-0">
+                    El pedido se encuentra en estado Entregado.
+                </div>
+            }
+            else if (Model.Estado == "Cancelado")
+            {
+                <div class="alert alert-secondary mb-0">
+                    No se puede finalizar un pedido cancelado.
+                </div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush mb-3">
+                    @foreach (var regla in reglasCierre)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span>@regla.Texto</span>
+                            @if (regla.Cumple)
+                            {
+                                <span class="badge bg-success">Correcto</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Pendiente</span>
+                            }
+                        </li>
+                    }
+                </ul>
+
+                <p class="small text-muted">
+                    El servidor volverá a verificar las cantidades, la conformidad
+                    y los importes almacenados antes de finalizar el pedido.
+                </p>
+
+                @if (permisoCierre)
+                {
+                    <form asp-action="CambiarEstado" method="post"
+                          onsubmit="return confirm('¿Desea finalizar este pedido?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="nuevoEstado" value="Entregado" />
+                        @if (puedeCerrar)
+                        {
+                            <button type="submit" class="btn btn-success">Finalizar pedido</button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn-success" disabled>Finalizar pedido</button>
+                            <small class="text-muted d-block mt-2">
+                                Debe cumplir todas las condiciones antes de finalizar.
+                            </small>
+                        }
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No tiene permisos para finalizar el pedido.</p>
+                }
+            }
+        </div>
+    </div>
+
+    @if (permisoCambiarEstado && estadosCambio.Any())
+    {
+        <form asp-action="CambiarEstado" method="post" class="row g-2 align-items-center mb-4">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div class="col-auto">
+                <label for="nuevoEstado" class="col-form-label">
+                    Cambiar estado:
+                </label>
+            </div>
+
+            <div class="col-md-3">
+                <select id="nuevoEstado"
+                        name="nuevoEstado"
+                        asp-items="estadosCambio"
+                        class="form-select" required>
+                    <option value="">-- Seleccione un estado --</option>
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <button type="submit" class="btn btn-dark">
+                    Actualizar estado
+                </button>
+            </div>
+        </form>
+    }
+
+    @if (puedeEditar)
+    {
+        <h4 class="mb-3">Agregar ítem de prenda</h4>
+
+        <form asp-action="AgregarDetalle" method="post" class="row g-2 mb-4">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="PedidoId" value="@Model.Id" />
+
+            <div class="col-md-3">
+                <label class="form-label">Prenda</label>
+
+                <select name="PrendaId"
+                        asp-items="ViewBag.Prendas"
+                        class="form-select"
+                        required>
+                    <option value="">-- Prenda --</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Talla</label>
+
+                <select name="TallaId"
+                        asp-items="ViewBag.Tallas"
+                        class="form-select"
+                        required>
+                    <option value="">-- Talla --</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Color</label>
+
+                <select name="ColorId"
+                        asp-items="ViewBag.Colores"
+                        class="form-select"
+                        required>
+                    <option value="">-- Color --</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Diseño</label>
+
+                <select name="DiseñoId"
+                        asp-items="ViewBag.Diseños"
+                        class="form-select">
+                    <option value="">-- Sin diseño --</option>
+                </select>
+            </div>
+
+            <div class="col-md-1">
+                <label class="form-label">Cant.</label>
+
+                <input name="Cantidad"
+                       type="number"
+                       min="1"
+                       value="1"
+                       class="form-control"
+                       required />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">P. Unit. (opcional)</label>
+
+                <input name="PrecioUnitario"
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       placeholder="Auto"
+                       class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-dark">
+                    Agregar detalle
+                </button>
+            </div>
+        </form>
+    }
 
     <h4 class="mb-3">Detalle del pedido</h4>
+
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-light">
@@ -274,14 +966,20 @@
                     <th class="text-end">Cantidad</th>
                     <th class="text-end">P. Unitario</th>
                     <th class="text-end">Subtotal</th>
-                    <th class="text-end">Acción</th>
+                    @if (puedeEditar)
+                    {
+                        <th class="text-end">Acción</th>
+                    }
                 </tr>
             </thead>
+
             <tbody>
                 @if (!Model.Detalles.Any())
                 {
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-3">Aún no hay prendas agregadas a este pedido.</td>
+                        <td colspan="@(puedeEditar ? 8 : 7)" class="text-center text-muted py-3">
+                            Aún no hay prendas agregadas a este pedido.
+                        </td>
                     </tr>
                 }
                 else
@@ -290,19 +988,27 @@
                     {
                         <tr>
                             <td>@(det.Prenda?.Nombre ?? "-")</td>
+
                             <td>@(det.Talla?.Codigo ?? "-")</td>
+
                             <td>@(det.Color?.Nombre ?? "-")</td>
+
                             <td>
                                 @if (det.Diseño != null)
                                 {
                                     @det.Diseño.Nombre
+
                                     @if (det.Diseño.Aprobado)
                                     {
-                                        <span class="badge bg-success">Aprobado</span>
+                                        <span class="badge bg-success">
+                                            Aprobado
+                                        </span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-warning text-dark">Pendiente</span>
+                                        <span class="badge bg-warning text-dark">
+                                            Pendiente
+                                        </span>
                                     }
                                 }
                                 else
@@ -310,17 +1016,46 @@
                                     <span>-</span>
                                 }
                             </td>
-                            <td class="text-end">@det.Cantidad</td>
-                            <td class="text-end">@det.PrecioUnitario.ToString("0.00")</td>
-                            <td class="text-end">@det.Subtotal.ToString("0.00")</td>
+
                             <td class="text-end">
-                                <form asp-action="EliminarDetalle" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@det.Id" />
-                                    <input type="hidden" name="pedidoId" value="@Model.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
-                                </form>
+                                @det.Cantidad
                             </td>
+
+                            <td class="text-end">
+                                @det.PrecioUnitario.ToString("0.00")
+                            </td>
+
+                            <td class="text-end">
+                                @det.Subtotal.ToString("0.00")
+                            </td>
+
+                            @if (puedeEditar)
+                            {
+                                <td class="text-end">
+                                    @if (puedeEditar && Model.Detalles.Where(d => d.Id != det.Id).Sum(d => d.Subtotal) >= totalPagado)
+                                    {
+                                        <form asp-action="EliminarDetalle"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@det.Id" />
+
+                                            <input type="hidden"
+                                                   name="pedidoId"
+                                                   value="@Model.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Quitar
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            }
                         </tr>
                     }
                 }
@@ -328,3 +1063,43 @@
         </table>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const selectorDetalle = document.getElementById("detallePedidoId");
+            const campoCantidad = document.getElementById("cantidadEntregada");
+            const mensajeDisponible = document.getElementById("cantidadDisponible");
+
+            if (!selectorDetalle || !campoCantidad || !mensajeDisponible) {
+                return;
+            }
+
+            function actualizarCantidadDisponible() {
+                const opcion = selectorDetalle.options[selectorDetalle.selectedIndex];
+                const pendiente = Number(opcion?.dataset.pendiente ?? 0);
+
+                campoCantidad.value = "";
+
+                if (pendiente > 0) {
+                    campoCantidad.disabled = false;
+                    campoCantidad.max = pendiente;
+                    mensajeDisponible.textContent =
+                        "Disponibles: " + pendiente + " prendas.";
+                } else {
+                    campoCantidad.disabled = true;
+                    campoCantidad.removeAttribute("max");
+                    mensajeDisponible.textContent =
+                        "Seleccione una prenda.";
+                }
+            }
+
+            selectorDetalle.addEventListener(
+                "change",
+                actualizarCantidadDisponible
+            );
+
+            actualizarCantidadDisponible();
+        });
+    </script>
+}

@@ -22,7 +22,7 @@ namespace ConfeccionesYarely.Data
         public DbSet<Talla> Tallas { get; set; }
         public DbSet<Color> Colores { get; set; }
         public DbSet<Pago> Pagos => Set<Pago>();
-
+        public DbSet<Entrega> Entregas { get; set; }
         public DbSet<Pedido> Pedidos { get; set; }
         public DbSet<DetallePedido> DetallesPedido { get; set; }
         public DbSet<OrdenProduccion> OrdenesProduccion { get; set; }
@@ -319,12 +319,90 @@ namespace ConfeccionesYarely.Data
 
             modelBuilder.Entity<Pago>(entity =>
             {
-                entity.Property(p => p.Monto).HasColumnType("decimal(18,2)");
+                entity.HasKey(p => p.Id);
+
+                entity.Property(p => p.Monto)
+                      .HasColumnType("decimal(18,2)");
+
+                entity.Property(p => p.TipoPago)
+                      .HasMaxLength(30)
+                      .HasDefaultValue("Anticipo")
+                      .IsRequired();
+
+                entity.Property(p => p.NumeroReferencia)
+                      .HasMaxLength(100);
+
                 entity.HasOne(p => p.Pedido)
                       .WithMany()
                       .HasForeignKey(p => p.PedidoId)
                       .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(p => p.RegistradoPor)
+                      .WithMany()
+                      .HasForeignKey(p => p.RegistradoPorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Pago_Monto",
+                        "[Monto] > 0");
+
+                    t.HasCheckConstraint(
+                        "CK_Pago_TipoPago",
+                        "[TipoPago] IN ('Anticipo','Abono','Pago final')");
+                });
             });
+
+            modelBuilder.Entity<Entrega>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.HasOne(e => e.Pedido)
+                      .WithMany()
+                      .HasForeignKey(e => e.PedidoId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.DetallePedido)
+                      .WithMany()
+                      .HasForeignKey(e => new
+                      {
+                          e.DetallePedidoId,
+                          e.PedidoId
+                      })
+                      .HasPrincipalKey(d => new
+                      {
+                          d.Id,
+                          d.PedidoId
+                      })
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Responsable)
+                      .WithMany()
+                      .HasForeignKey(e => e.ResponsableId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(e => e.RecibidoPor)
+                      .HasMaxLength(120)
+                      .IsRequired();
+
+                entity.Property(e => e.Observaciones)
+                      .HasMaxLength(500);
+
+                entity.HasIndex(e => e.PedidoId);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Entrega_Cantidad",
+                        "[CantidadEntregada] > 0");
+
+                    t.HasCheckConstraint(
+                        "CK_Entrega_RecibidoPor",
+                        "LEN(LTRIM(RTRIM([RecibidoPor]))) > 0");
+                });
+            });
+
             modelBuilder.Entity<OrdenProduccion>(entity =>
             {
                 entity.HasKey(x => x.Id);

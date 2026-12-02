@@ -14,6 +14,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Configuración de servicios
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ICotizacionService, CotizacionService>();
+builder.Services.AddScoped<IPagoService, PagoService>();
+builder.Services.AddScoped<IEntregaService, EntregaService>();
 builder.Services.AddScoped<IProduccionService, ProduccionService>();
 builder.Services.AddScoped<IInventarioService, InventarioService>();
 
