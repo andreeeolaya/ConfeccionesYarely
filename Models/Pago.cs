@@ -25,6 +25,22 @@ namespace ConfeccionesYarely.Models
         [Display(Name = "Método")]
         public string Metodo { get; set; } = "Efectivo";
 
+        [Required(ErrorMessage = "El tipo de pago es obligatorio.")]
+        [StringLength(30)]
+        [RegularExpression("^(Anticipo|Abono|Pago final)$",
+            ErrorMessage = "El tipo de pago no es válido.")]
+        [Display(Name = "Tipo de pago")]
+        public string TipoPago { get; set; } = "Anticipo";
+
+        [StringLength(100)]
+        [Display(Name = "Número de referencia")]
+        public string? NumeroReferencia { get; set; }
+
+        [Display(Name = "Registrado por")]
+        public int? RegistradoPorId { get; set; }
+
+        public Usuario? RegistradoPor { get; set; }
+
         [StringLength(200)]
         public string? Observacion { get; set; }
     }
