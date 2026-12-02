@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ConfeccionesYarely.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrador,RecepcionVentas,Produccion")]
     public class PedidosController : Controller
     {
         private readonly YarelyDbContext _context;
