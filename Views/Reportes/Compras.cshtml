@@ -1,0 +1,426 @@
+﻿@model ConfeccionesYarely.ViewModels.ReporteComprasViewModel
+
+@{
+    ViewData["Title"] = "Reporte de compras";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Reporte de compras</h2>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Volver
+    </a>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total de compras</h6>
+                <h3>@Model.TotalCompras</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Proveedores con compras</h6>
+                <h3 class="text-primary">
+                    @Model.ProveedoresConCompras
+                </h3>
+                <small class="text-muted">
+                    De @Model.TotalProveedoresRegistrados registrados
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Importe total de compras</h6>
+                <h3 class="text-primary">
+                    S/ @Model.ImporteTotalCompras.ToString("N2")
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Materiales adquiridos</h6>
+                <h3>@Model.MaterialesAdquiridos</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Detalles de compras</h6>
+                <h3>@Model.TotalDetalles</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Movimientos de inventario</h6>
+                <h3 class="text-primary">
+                    @Model.TotalMovimientos
+                </h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Consistencia de compras</strong>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row text-center mb-3">
+
+            <div class="col-md-6">
+                <h6 class="text-muted">Compras consistentes</h6>
+                <h4 class="text-success">
+                    @Model.ComprasConsistentes
+                </h4>
+            </div>
+
+            <div class="col-md-6">
+                <h6 class="text-muted">Compras inconsistentes</h6>
+                <h4 class="text-danger">
+                    @Model.ComprasInconsistentes
+                </h4>
+            </div>
+
+        </div>
+
+        @if (!Model.Compras.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen compras registradas.
+            </div>
+        }
+        else if (Model.ComprasInconsistentes == 0)
+        {
+            <div class="alert alert-success mb-0">
+                Todas las compras presentan subtotales,
+                importes y movimientos de inventario consistentes.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger mb-0">
+                Se encontraron inconsistencias en las compras.
+                Revise los detalles y movimientos asociados.
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Compras por proveedor</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Compras.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen compras por proveedor.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                    table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Proveedor</th>
+                            <th>Compras</th>
+                            <th>Detalles</th>
+                            <th>Importe total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var grupo in Model.Compras
+                            .GroupBy(c => new
+                            {
+                                c.ProveedorId,
+                                c.Proveedor
+                            })
+                            .OrderByDescending(g => g.Sum(c => c.Total)))
+                        {
+                            <tr>
+
+                                <td>@grupo.Key.Proveedor</td>
+
+                                <td class="text-center">
+                                    @grupo.Count()
+                                </td>
+
+                                <td class="text-center">
+                                    @grupo.Sum(c => c.Detalles.Count)
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @grupo.Sum(c => c.Total).ToString("N2")
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Detalle de compras</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Compras.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen compras para mostrar.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                    table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Compra</th>
+                            <th>Proveedor</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Detalles</th>
+                            <th>Total registrado</th>
+                            <th>Total calculado</th>
+                            <th>Subtotales</th>
+                            <th>Movimientos</th>
+                            <th>Validación</th>
+                            <th>Acción</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Compras)
+                        {
+                            <tr>
+
+                                <td>#@item.Id</td>
+
+                                <td>@item.Proveedor</td>
+
+                                <td>
+                                    @item.FechaCompra.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        @item.Estado
+                                    </span>
+                                </td>
+
+                                <td class="text-center">
+                                    @item.Detalles.Count
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @item.Total.ToString("N2")
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @item.TotalCalculado.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @if (item.SubtotalesCorrectos)
+                                    {
+                                        <span class="badge bg-success">
+                                            Correcto
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Revisar
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (item.MovimientosCorrectos)
+                                    {
+                                        <span class="badge bg-success">
+                                            Correcto
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Revisar
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (item.EsConsistente)
+                                    {
+                                        <span class="badge bg-success">
+                                            Correcto
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Revisar
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Compras"
+                                       asp-action="Detalle"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        Detalle
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <strong>Materiales adquiridos</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Compras.SelectMany(c => c.Detalles).Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen materiales adquiridos.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                    table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Material</th>
+                            <th>Unidad</th>
+                            <th>Cantidad adquirida</th>
+                            <th>Importe total</th>
+                            <th>Acción</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var grupo in Model.Compras
+                            .SelectMany(c => c.Detalles)
+                            .GroupBy(d => new
+                            {
+                                d.MaterialId,
+                                d.Material,
+                                d.UnidadMedida
+                            })
+                            .OrderBy(g => g.Key.Material))
+                        {
+                            <tr>
+
+                                <td>@grupo.Key.Material</td>
+
+                                <td>@grupo.Key.UnidadMedida</td>
+
+                                <td class="text-end">
+                                    @grupo.Sum(d => d.Cantidad).ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @grupo.Sum(d => d.Subtotal).ToString("N2")
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Inventario"
+                                       asp-action="Kardex"
+                                       asp-route-materialId="@grupo.Key.MaterialId"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        Kardex
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>

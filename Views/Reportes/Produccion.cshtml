@@ -1,0 +1,259 @@
+﻿@model ConfeccionesYarely.ViewModels.ReporteProduccionViewModel
+
+@{
+    ViewData["Title"] = "Reporte de producción";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Reporte de producción</h2>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Volver
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Órdenes de producción</h6>
+                <h3>@Model.TotalOrdenes</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total de tareas</h6>
+                <h3>@Model.TotalTareas</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Tareas completadas</h6>
+                <h3 class="text-success">
+                    @Model.TareasCompletadas
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Tareas pendientes</h6>
+                <h3 class="text-warning">
+                    @Model.TareasPendientes
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <h6 class="text-muted">Avance general de producción</h6>
+
+                <h3 class="text-primary">
+                    @Model.AvanceGeneral.ToString("N1")%
+                </h3>
+
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar bg-primary"
+                         role="progressbar"
+                         style="width: @(Model.AvanceGeneral.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%;"
+                         aria-valuenow="@Model.AvanceGeneral"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Órdenes sin responsable</h6>
+                <h3 class="text-danger">
+                    @Model.OrdenesSinResponsable
+                </h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Órdenes por estado</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Ordenes.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen órdenes de producción registradas.
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+
+                @foreach (var grupo in Model.Ordenes
+                    .GroupBy(o => o.Estado)
+                    .OrderBy(g => g.Key))
+                {
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 text-center">
+                            <h6 class="text-muted">@grupo.Key</h6>
+                            <h4>@grupo.Count()</h4>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        }
+
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <strong>Detalle de órdenes de producción</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Ordenes.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen órdenes para mostrar.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                    table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Orden</th>
+                            <th>Pedido</th>
+                            <th>Cliente</th>
+                            <th>Responsable</th>
+                            <th>Estado</th>
+                            <th>Creación</th>
+                            <th>Inicio</th>
+                            <th>Fin</th>
+                            <th>Tareas</th>
+                            <th>Asignadas</th>
+                            <th>Completadas</th>
+                            <th>Pendientes</th>
+                            <th>Avance</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Ordenes)
+                        {
+                            <tr>
+
+                                <td>#@item.Id</td>
+
+                                <td>#@item.PedidoId</td>
+
+                                <td>@item.Cliente</td>
+
+                                <td>@item.Responsable</td>
+
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        @item.Estado
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @item.FechaCreacion.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @(item.FechaInicio?.ToString("dd/MM/yyyy") ?? "-")
+                                </td>
+
+                                <td>
+                                    @(item.FechaFin?.ToString("dd/MM/yyyy") ?? "-")
+                                </td>
+
+                                <td class="text-center">
+                                    @item.TotalTareas
+                                </td>
+
+                                <td class="text-center">
+                                    @item.TareasAsignadas
+                                </td>
+
+                                <td class="text-center text-success">
+                                    @item.TareasCompletadas
+                                </td>
+
+                                <td class="text-center">
+                                    @item.TareasPendientes
+                                </td>
+
+                                <td style="min-width: 110px;">
+
+                                    <div class="text-center small mb-1">
+                                        @item.AvancePromedio.ToString("N1")%
+                                    </div>
+
+                                    <div class="progress"
+                                         style="height: 12px;">
+
+                                        <div class="progress-bar @(item.AvancePromedio >= 100 ? "bg-success" : "bg-primary")"
+                                             role="progressbar"
+                                             style="width: @(item.AvancePromedio.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%;"
+                                             aria-valuenow="@item.AvancePromedio"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Produccion"
+                                       asp-action="Detalle"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        Detalle
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+</div>

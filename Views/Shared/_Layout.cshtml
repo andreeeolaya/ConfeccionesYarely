@@ -51,7 +51,7 @@
                         </li>
 
                         @if (User.Identity?.IsAuthenticated == true &&
-                             User.IsInRole("Administrador"))
+     User.IsInRole("Administrador"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark"
@@ -61,53 +61,197 @@
                                     Usuarios
                                 </a>
                             </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Bitacora"
+                                   asp-action="Index">
+                                    Bitácora
+                                </a>
+                            </li>
                         }
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Clientes" asp-action="Index">Clientes</a>
+                                <a class="nav-link text-dark"
+                                   asp-controller="Clientes"
+                                   asp-action="Index">Clientes</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="CategoriasPrenda" asp-action="Index">Categorías</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Prendas" asp-action="Index">Prendas</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Diseños" asp-action="Index">Diseños</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Tallas" asp-action="Index">Tallas</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Colores" asp-action="Index">Colores</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Produccion" asp-action="Index">Produccion</a>
-                                </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Produccion" asp-action="Tareas">Tareas</a>
-                                </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="EtapasProduccion" asp-action="Index">Etapas</a>
-                                </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Materiales" asp-action="Index">Materiales</a>
-                                </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Proveedores" asp-action="Index">Proveedores</a>
-                                </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Compras" asp-action="Index">Compras</a>
-                                </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Inventario" asp-action="Index">Inventario</a>
-                                </li>
 
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="CategoriasPrenda"
+                                   asp-action="Index">Categorías</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Prendas"
+                                   asp-action="Index">Prendas</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Diseños"
+                                   asp-action="Index">Diseños</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Tallas"
+                                   asp-action="Index">Tallas</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Colores"
+                                   asp-action="Index">Colores</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Pedidos"
+                                   asp-action="Index">Pedidos</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Produccion"
+                                   asp-action="Index">Produccion</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Produccion"
+                                   asp-action="Tareas">Tareas</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="EtapasProduccion"
+                                   asp-action="Index">Etapas</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Materiales"
+                                   asp-action="Index">Materiales</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Proveedores"
+                                   asp-action="Index">Proveedores</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Compras"
+                                   asp-action="Index">Compras</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Inventario"
+                                   asp-action="Index">Inventario</a>
+                            </li>
+
+                            @if (User.IsInRole("Administrador") ||
+                                 User.IsInRole("RecepcionVentas") ||
+                                 User.IsInRole("Produccion"))
+                            {
+                                <li class="nav-item dropdown">
+
+                                    <a class="nav-link dropdown-toggle text-dark"
+                                       href="#"
+                                       id="menuReportes"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false">
+                                        Reportes
+                                    </a>
+
+                                    <ul class="dropdown-menu"
+                                        aria-labelledby="menuReportes">
+
+                                        @if (User.IsInRole("Administrador") ||
+                                             User.IsInRole("RecepcionVentas"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item"
+                                                   asp-controller="Reportes"
+                                                   asp-action="Pedidos">
+                                                    Reporte de pedidos
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @if (User.IsInRole("Administrador") ||
+                                             User.IsInRole("Produccion"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item"
+                                                   asp-controller="Reportes"
+                                                   asp-action="Produccion">
+                                                    Reporte de producción
+                                                </a>
+                                            </li>
+                                        }
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Reportes"
+                                               asp-action="Plazos">
+                                                Cumplimiento de plazos
+                                            </a>
+                                        </li>
+
+                                        @if (User.IsInRole("Administrador") ||
+                                             User.IsInRole("Produccion"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item"
+                                                   asp-controller="Reportes"
+                                                   asp-action="Materiales">
+                                                    Reporte de materiales
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a class="dropdown-item"
+                                                   asp-controller="Reportes"
+                                                   asp-action="Inventario">
+                                                    Reporte de inventario
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a class="dropdown-item"
+                                                   asp-controller="Reportes"
+                                                   asp-action="Compras">
+                                                    Reporte de compras
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @if (User.IsInRole("Administrador") ||
+                                             User.IsInRole("RecepcionVentas"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item"
+                                                   asp-controller="Reportes"
+                                                   asp-action="Pagos">
+                                                    Reporte de pagos
+                                                </a>
+                                            </li>
+                                        }
+
+                                    </ul>
+
+                                </li>
+                            }
                         }
 
                         <li class="nav-item">
@@ -128,7 +272,7 @@
                             <li class="nav-item">
                                 <span class="nav-link text-dark">
                                     Hola, @(User.FindFirst(ClaimTypes.GivenName)?.Value
-                                                                                                                ?? User.Identity.Name)
+                                                                                ?? User.Identity.Name)
                                 </span>
                             </li>
 

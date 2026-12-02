@@ -1,0 +1,386 @@
+﻿@model ConfeccionesYarely.ViewModels.ReportePedidosViewModel
+
+@{
+    ViewData["Title"] = "Reporte de pedidos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Reporte de pedidos</h2>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Volver
+    </a>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Filtros de búsqueda</strong>
+    </div>
+
+    <div class="card-body">
+
+        <form asp-controller="Reportes"
+              asp-action="Pedidos"
+              method="get">
+
+            <div asp-validation-summary="All"
+                 class="text-danger">
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <label asp-for="FechaDesde"
+                           class="form-label">
+                        Fecha desde
+                    </label>
+
+                    <input asp-for="FechaDesde"
+                           asp-format="{0:yyyy-MM-dd}"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="FechaHasta"
+                           class="form-label">
+                        Fecha hasta
+                    </label>
+
+                    <input asp-for="FechaHasta"
+                           asp-format="{0:yyyy-MM-dd}"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="ClienteId"
+                           class="form-label">
+                        Cliente
+                    </label>
+
+                    <select asp-for="ClienteId"
+                            asp-items="Model.Clientes"
+                            class="form-select">
+
+                        <option value="">
+                            Todos los clientes
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Estado"
+                           class="form-label">
+                        Estado
+                    </label>
+
+                    <select asp-for="Estado"
+                            asp-items="Model.Estados"
+                            class="form-select">
+
+                        <option value="">
+                            Todos los estados
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="mt-3">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Filtrar
+                </button>
+
+                <a asp-controller="Reportes"
+                   asp-action="Pedidos"
+                   class="btn btn-outline-secondary">
+                    Limpiar filtros
+                </a>
+
+            </div>
+
+        </form>
+
+        <small class="text-muted d-block mt-3">
+            El rango de fechas corresponde a la fecha
+            de registro del pedido.
+        </small>
+
+    </div>
+
+</div>
+
+@if (ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-light border mb-4">
+        <strong>Resultados encontrados:</strong>
+        @Model.TotalPedidos pedidos.
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        Total de pedidos
+                    </h6>
+
+                    <h3>@Model.TotalPedidos</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        Pedidos entregados
+                    </h6>
+
+                    <h3 class="text-success">
+                        @Model.PedidosEntregados
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        Pedidos pendientes
+                    </h6>
+
+                    <h3 class="text-warning">
+                        @Model.PedidosPendientes
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        Pedidos cancelados
+                    </h6>
+
+                    <h3 class="text-danger">
+                        @Model.PedidosCancelados
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        Importe total
+                    </h6>
+
+                    <h3>
+                        S/ @Model.ImporteTotal.ToString("N2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        Total pagado
+                    </h6>
+
+                    <h3 class="text-success">
+                        S/ @Model.TotalPagado.ToString("N2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        Saldo pendiente
+                    </h6>
+
+                    <h3 class="text-danger">
+                        S/ @Model.SaldoPendiente.ToString("N2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card mb-4">
+
+        <div class="card-body">
+
+            <div class="row text-center">
+
+                <div class="col-md-6">
+
+                    <h6 class="text-muted">
+                        Prendas solicitadas
+                    </h6>
+
+                    <h4>@Model.TotalPrendas</h4>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <h6 class="text-muted">
+                        Prendas entregadas
+                    </h6>
+
+                    <h4 class="text-success">
+                        @Model.TotalPrendasEntregadas
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-header">
+            <strong>Detalle de pedidos</strong>
+        </div>
+
+        <div class="card-body">
+
+            @if (!Model.Pedidos.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    No existen pedidos que coincidan
+                    con los filtros seleccionados.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped
+                        table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Cliente</th>
+                                <th>Registro</th>
+                                <th>Entrega programada</th>
+                                <th>Estado</th>
+                                <th>Prendas</th>
+                                <th>Entregadas</th>
+                                <th>Pendientes</th>
+                                <th>Total</th>
+                                <th>Pagado</th>
+                                <th>Saldo</th>
+                                <th>Acción</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.Pedidos)
+                            {
+                                var claseEstado = item.Estado switch
+                                {
+                                    "Entregado" => "bg-success",
+                                    "Cancelado" => "bg-danger",
+                                    "En producción" => "bg-primary",
+                                    "Control de calidad" => "bg-info text-dark",
+                                    "Listo para entrega" => "bg-warning text-dark",
+                                    "Confirmado" => "bg-primary",
+                                    _ => "bg-secondary"
+                                };
+
+                                <tr>
+
+                                    <td>#@item.Id</td>
+
+                                    <td>@item.Cliente</td>
+
+                                    <td>
+                                        @item.FechaRegistro.AddHours(-5).ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @item.FechaEntrega.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge @claseEstado">
+                                            @item.Estado
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @item.PrendasSolicitadas
+                                    </td>
+
+                                    <td class="text-center text-success">
+                                        @item.PrendasEntregadas
+                                    </td>
+
+                                    <td class="text-center">
+                                        @item.PrendasPendientes
+                                    </td>
+
+                                    <td class="text-end">
+                                        @item.Total.ToString("N2")
+                                    </td>
+
+                                    <td class="text-end text-success">
+                                        @item.TotalPagado.ToString("N2")
+                                    </td>
+
+                                    <td class="text-end">
+                                        @item.SaldoPendiente.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="Pedidos"
+                                           asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-outline-secondary btn-sm">
+                                            Detalle
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+}

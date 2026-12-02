@@ -19,6 +19,7 @@ namespace ConfeccionesYarely.Services
 
         Task<(bool Exito, string Mensaje)> EliminarPagoAsync(
             int id,
-            int pedidoId);
+            int pedidoId,
+            int usuarioId);
     }
 }

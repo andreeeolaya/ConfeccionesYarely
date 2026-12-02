@@ -10,6 +10,7 @@ namespace ConfeccionesYarely.Services
     {
         private readonly YarelyDbContext _context;
         private readonly ICotizacionService _cotizacionService;
+        private readonly IAuditoriaService _auditoriaService;
 
         private static readonly HashSet<string> TiposPagoPermitidos = new()
         {
@@ -38,10 +39,12 @@ namespace ConfeccionesYarely.Services
 
         public PagoService(
             YarelyDbContext context,
-            ICotizacionService cotizacionService)
+            ICotizacionService cotizacionService,
+            IAuditoriaService auditoriaService)
         {
             _context = context;
             _cotizacionService = cotizacionService;
+            _auditoriaService = auditoriaService;
         }
 
         public async Task<(bool Exito, string Mensaje)> RegistrarPagoAsync(
@@ -66,7 +69,8 @@ namespace ConfeccionesYarely.Services
             if (monto != Math.Round(
                 monto, 2, MidpointRounding.AwayFromZero))
             {
-                return (false, "El monto no puede tener más de dos decimales.");
+                return (false,
+                    "El monto no puede tener más de dos decimales.");
             }
 
             tipoPago = tipoPago?.Trim() ?? string.Empty;
@@ -92,12 +96,14 @@ namespace ConfeccionesYarely.Services
 
             if (numeroReferencia?.Length > 100)
             {
-                return (false, "La referencia no puede superar los 100 caracteres.");
+                return (false,
+                    "La referencia no puede superar los 100 caracteres.");
             }
 
             if (observacion?.Length > 200)
             {
-                return (false, "La observación no puede superar los 200 caracteres.");
+                return (false,
+                    "La observación no puede superar los 200 caracteres.");
             }
 
             await using var transaccion =
@@ -116,7 +122,8 @@ namespace ConfeccionesYarely.Services
             if (pedido.Estado == EstadosPedido.Cancelado ||
                 pedido.Estado == EstadosPedido.Entregado)
             {
-                return (false, "El estado del pedido no permite registrar pagos.");
+                return (false,
+                    "El estado del pedido no permite registrar pagos.");
             }
 
             var usuarioValido = await _context.Usuarios
@@ -126,7 +133,8 @@ namespace ConfeccionesYarely.Services
 
             if (!usuarioValido)
             {
-                return (false, "El usuario responsable no existe o está inactivo.");
+                return (false,
+                    "El usuario responsable no existe o está inactivo.");
             }
 
             var pagosExistentes = await _context.Pagos
@@ -139,14 +147,16 @@ namespace ConfeccionesYarely.Services
 
             if (pedido.Detalles.Count == 0 || pedido.Total <= 0m)
             {
-                return (false, "El pedido debe tener prendas y un total mayor a cero.");
+                return (false,
+                    "El pedido debe tener prendas y un total mayor a cero.");
             }
 
             var totalPagado = pagosExistentes.Sum(p => p.Monto);
 
             if (totalPagado > pedido.Total)
             {
-                return (false, "El pedido presenta inconsistencias en los importes registrados.");
+                return (false,
+                    "El pedido presenta inconsistencias en los importes registrados.");
             }
 
             var saldoPendiente =
@@ -192,7 +202,25 @@ namespace ConfeccionesYarely.Services
             _cotizacionService.RecalcularTotalesPedido(
                 pedido, todosLosPagos);
 
+            var nuevoSaldo =
+                _cotizacionService.CalcularSaldoPendiente(
+                    pedido.Total, todosLosPagos);
+
             await _context.SaveChangesAsync();
+
+            // AUDITORÍA DEL REGISTRO DE PAGO
+
+            await _auditoriaService.RegistrarAsync(
+                "RegistrarPago",
+                "Pagos",
+                $"Pedido ID: {pedidoId}. " +
+                $"Pago ID: {pago.Id}. " +
+                $"Tipo: {pago.TipoPago}. " +
+                $"Método: {pago.Metodo}. " +
+                $"Monto: S/ {pago.Monto:0.00}. " +
+                $"Saldo anterior: S/ {saldoPendiente:0.00}. " +
+                $"Saldo nuevo: S/ {nuevoSaldo:0.00}.",
+                registradoPorId);
 
             await transaccion.CommitAsync();
 
@@ -236,16 +264,29 @@ namespace ConfeccionesYarely.Services
 
         public async Task<(bool Exito, string Mensaje)> EliminarPagoAsync(
             int id,
-            int pedidoId)
+            int pedidoId,
+            int usuarioId)
         {
-            if (id <= 0 || pedidoId <= 0)
+            if (id <= 0 || pedidoId <= 0 || usuarioId <= 0)
             {
-                return (false, "Los identificadores proporcionados no son válidos.");
+                return (false,
+                    "Los identificadores proporcionados no son válidos.");
             }
 
             await using var transaccion =
                 await _context.Database.BeginTransactionAsync(
                     IsolationLevel.Serializable);
+
+            var usuarioValido = await _context.Usuarios
+                .AnyAsync(u =>
+                    u.IdUsuario == usuarioId &&
+                    u.Estado);
+
+            if (!usuarioValido)
+            {
+                return (false,
+                    "El usuario responsable no existe o está inactivo.");
+            }
 
             var pedido = await _context.Pedidos
                 .Include(p => p.Detalles)
@@ -284,12 +325,49 @@ namespace ConfeccionesYarely.Services
                     p.PedidoId == pedidoId && p.Id != id)
                 .ToListAsync();
 
+            var pagosAnteriores = pagosRestantes
+                .Append(pago)
+                .ToList();
+
+            _cotizacionService.RecalcularTotalesPedido(
+                pedido, pagosAnteriores);
+
+            var saldoAnterior =
+                _cotizacionService.CalcularSaldoPendiente(
+                    pedido.Total, pagosAnteriores);
+
+            var pagoId = pago.Id;
+            var montoEliminado = pago.Monto;
+            var tipoPago = pago.TipoPago;
+            var metodoPago = pago.Metodo;
+            var registradoPorOriginal = pago.RegistradoPorId;
+
             _context.Pagos.Remove(pago);
 
             _cotizacionService.RecalcularTotalesPedido(
                 pedido, pagosRestantes);
 
+            var nuevoSaldo =
+                _cotizacionService.CalcularSaldoPendiente(
+                    pedido.Total, pagosRestantes);
+
             await _context.SaveChangesAsync();
+
+            // AUDITORÍA DE LA ELIMINACIÓN DE PAGO
+
+            await _auditoriaService.RegistrarAsync(
+                "EliminarPago",
+                "Pagos",
+                $"Pedido ID: {pedidoId}. " +
+                $"Pago eliminado ID: {pagoId}. " +
+                $"Tipo: {tipoPago}. " +
+                $"Método: {metodoPago}. " +
+                $"Monto eliminado: S/ {montoEliminado:0.00}. " +
+                $"Registrado originalmente por usuario ID: " +
+                $"{registradoPorOriginal?.ToString() ?? "Sin registro"}. " +
+                $"Saldo anterior: S/ {saldoAnterior:0.00}. " +
+                $"Saldo nuevo: S/ {nuevoSaldo:0.00}.",
+                usuarioId);
 
             await transaccion.CommitAsync();
 

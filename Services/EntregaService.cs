@@ -9,10 +9,14 @@ namespace ConfeccionesYarely.Services
     public class EntregaService : IEntregaService
     {
         private readonly YarelyDbContext _context;
+        private readonly IAuditoriaService _auditoriaService;
 
-        public EntregaService(YarelyDbContext context)
+        public EntregaService(
+            YarelyDbContext context,
+            IAuditoriaService auditoriaService)
         {
             _context = context;
+            _auditoriaService = auditoriaService;
         }
 
         public async Task<(bool Exito, string Mensaje)> RegistrarEntregaAsync(
@@ -125,6 +129,19 @@ namespace ConfeccionesYarely.Services
             _context.Entregas.Add(entrega);
 
             await _context.SaveChangesAsync();
+
+            await _auditoriaService.RegistrarAsync(
+                "RegistrarEntrega",
+                "Entregas",
+                $"Pedido ID: {pedidoId}. " +
+                $"Entrega ID: {entrega.Id}. " +
+                $"Detalle ID: {detallePedidoId}. " +
+                $"Cantidad entregada: {cantidadEntregada}. " +
+                $"Pendientes anteriores: {cantidadPendiente}. " +
+                $"Pendientes actuales: {cantidadPendiente - cantidadEntregada}. " +
+                $"Conformidad: {(conformidadCliente ? "Sí" : "No")}. " +
+                $"Responsable ID: {responsableId}.",
+                responsableId);
 
             await transaccion.CommitAsync();
 
@@ -270,6 +287,18 @@ namespace ConfeccionesYarely.Services
             entrega.ConformidadCliente = true;
 
             await _context.SaveChangesAsync();
+
+            await _auditoriaService.RegistrarAsync(
+                "ConfirmarConformidad",
+                "Entregas",
+                $"Pedido ID: {pedidoId}. " +
+                $"Entrega ID: {entrega.Id}. " +
+                $"Detalle ID: {entrega.DetallePedidoId}. " +
+                $"Cantidad entregada: {entrega.CantidadEntregada}. " +
+                $"Conformidad anterior: No. Conformidad nueva: Sí. " +
+                $"Responsable original ID: {entrega.ResponsableId}. " +
+                $"Usuario que confirma ID: {usuarioId}.",
+                usuarioId);
 
             await transaccion.CommitAsync();
 

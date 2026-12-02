@@ -1,0 +1,275 @@
+﻿@model ConfeccionesYarely.ViewModels.ReporteMaterialesViewModel
+
+@{
+    ViewData["Title"] = "Reporte de materiales";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Reporte de materiales</h2>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Volver
+    </a>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total de materiales</h6>
+                <h3>@Model.TotalMateriales</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Materiales activos</h6>
+                <h3 class="text-success">
+                    @Model.MaterialesActivos
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Materiales inactivos</h6>
+                <h3 class="text-secondary">
+                    @Model.MaterialesInactivos
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Materiales con stock bajo</h6>
+                <h3 class="text-warning">
+                    @Model.MaterialesStockBajo
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Materiales agotados</h6>
+                <h3 class="text-danger">
+                    @Model.MaterialesAgotados
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Valor del inventario</h6>
+                <h3 class="text-primary">
+                    S/ @Model.ValorInventario.ToString("N2")
+                </h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Resumen de consumos de producción</strong>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row text-center">
+
+            <div class="col-md-6">
+                <h6 class="text-muted">Registros de consumo</h6>
+                <h4>@Model.TotalRegistrosConsumo</h4>
+            </div>
+
+            <div class="col-md-6">
+                <h6 class="text-muted">Costo total de consumos</h6>
+                <h4 class="text-primary">
+                    S/ @Model.CostoTotalConsumos.ToString("N2")
+                </h4>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Alertas de materiales</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Materiales.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen materiales registrados.
+            </div>
+        }
+        else if (Model.MaterialesStockBajo == 0 &&
+                 Model.MaterialesAgotados == 0)
+        {
+            <div class="alert alert-success mb-0">
+                No existen materiales activos con stock bajo o agotado.
+            </div>
+        }
+        else
+        {
+            @if (Model.MaterialesStockBajo > 0)
+            {
+                <div class="alert alert-warning">
+                    Existen @Model.MaterialesStockBajo materiales
+                    que han alcanzado o están por debajo del stock mínimo.
+                </div>
+            }
+
+            @if (Model.MaterialesAgotados > 0)
+            {
+                <div class="alert alert-danger">
+                    Existen @Model.MaterialesAgotados materiales
+                    sin stock disponible.
+                </div>
+            }
+
+            <a asp-controller="Inventario"
+               asp-action="StockMinimo"
+               class="btn btn-outline-warning btn-sm">
+                Consultar stock mínimo
+            </a>
+        }
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <strong>Detalle de materiales</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Materiales.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen materiales para mostrar.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                    table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Código</th>
+                            <th>Material</th>
+                            <th>Unidad</th>
+                            <th>Stock actual</th>
+                            <th>Stock mínimo</th>
+                            <th>Costo unitario</th>
+                            <th>Valor stock</th>
+                            <th>Consumido</th>
+                            <th>Costo consumo</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Materiales)
+                        {
+                            var claseEstado = item.EstadoStock switch
+                            {
+                                "Disponible" => "bg-success",
+                                "Stock bajo" => "bg-warning text-dark",
+                                "Agotado" => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+
+                                <td>@item.Codigo</td>
+
+                                <td>@item.Nombre</td>
+
+                                <td>@item.UnidadMedida</td>
+
+                                <td class="text-end">
+                                    @item.StockActual.ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    @item.StockMinimo.ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @item.CostoUnitario.ToString("N2")
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @item.ValorStock.ToString("N2")
+                                </td>
+
+                                <td class="text-end">
+                                    @item.CantidadConsumida.ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @item.CostoConsumo.ToString("N2")
+                                </td>
+
+                                <td>
+                                    <span class="badge @claseEstado">
+                                        @item.EstadoStock
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Inventario"
+                                       asp-action="Kardex"
+                                       asp-route-materialId="@item.Id"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        Kardex
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>

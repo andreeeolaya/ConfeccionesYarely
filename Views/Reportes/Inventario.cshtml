@@ -1,0 +1,390 @@
+﻿
+@model ConfeccionesYarely.ViewModels.ReporteInventarioViewModel
+
+@{
+    ViewData["Title"] = "Reporte de inventario";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Reporte de inventario</h2>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Volver
+    </a>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total de movimientos</h6>
+                <h3>@Model.TotalMovimientos</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Entradas</h6>
+                <h3 class="text-success">
+                    @Model.TotalEntradas
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Salidas</h6>
+                <h3 class="text-danger">
+                    @Model.TotalSalidas
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Ajustes</h6>
+                <h3 class="text-warning">
+                    @Model.TotalAjustes
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Movimientos por compras</h6>
+                <h3 class="text-primary">
+                    @Model.MovimientosCompras
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Movimientos por producción</h6>
+                <h3 class="text-primary">
+                    @Model.MovimientosProduccion
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Movimientos manuales</h6>
+                <h3>@Model.MovimientosManuales</h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Consistencia del inventario</strong>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row text-center mb-3">
+
+            <div class="col-md-4">
+                <h6 class="text-muted">Materiales consistentes</h6>
+                <h4 class="text-success">
+                    @Model.MaterialesConsistentes
+                </h4>
+            </div>
+
+            <div class="col-md-4">
+                <h6 class="text-muted">Materiales inconsistentes</h6>
+                <h4 class="text-danger">
+                    @Model.MaterialesInconsistentes
+                </h4>
+            </div>
+
+            <div class="col-md-4">
+                <h6 class="text-muted">Movimientos inconsistentes</h6>
+                <h4 class="text-danger">
+                    @Model.MovimientosInconsistentes
+                </h4>
+            </div>
+
+        </div>
+
+        @if (!Model.Materiales.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen materiales registrados.
+            </div>
+        }
+        else if (Model.MaterialesInconsistentes == 0 &&
+                 Model.MovimientosInconsistentes == 0)
+        {
+            <div class="alert alert-success mb-0">
+                El stock actual coincide con el historial
+                de movimientos de todos los materiales.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger mb-0">
+                Se encontraron inconsistencias en el inventario.
+                Revise el historial de movimientos.
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Verificación de stock por material</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Materiales.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen materiales para mostrar.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                              table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Código</th>
+                            <th>Material</th>
+                            <th>Unidad</th>
+                            <th>Movimientos</th>
+                            <th>Stock actual</th>
+                            <th>Stock según historial</th>
+                            <th>Diferencia</th>
+                            <th>Validación</th>
+                            <th>Acción</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Materiales)
+                        {
+                            <tr>
+
+                                <td>@item.Codigo</td>
+
+                                <td>@item.Nombre</td>
+
+                                <td>@item.UnidadMedida</td>
+
+                                <td class="text-center">
+                                    @item.TotalMovimientos
+                                </td>
+
+                                <td class="text-end">
+                                    @item.StockActual.ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    @item.StockSegunMovimientos.ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    @item.Diferencia.ToString("N3")
+                                </td>
+
+                                <td>
+                                    @if (item.EsConsistente)
+                                    {
+                                        <span class="badge bg-success">
+                                            Correcto
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Revisar
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Inventario"
+                                       asp-action="Kardex"
+                                       asp-route-materialId="@item.Id"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        Kardex
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <strong>Historial de movimientos de inventario</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Movimientos.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen movimientos registrados.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                              table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Material</th>
+                            <th>Unidad</th>
+                            <th>Tipo</th>
+                            <th>Cantidad</th>
+                            <th>Stock anterior</th>
+                            <th>Stock nuevo</th>
+                            <th>Variación</th>
+                            <th>Origen</th>
+                            <th>Motivo</th>
+                            <th>Validación</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Movimientos)
+                        {
+                            var claseTipo = item.Tipo switch
+                            {
+                                "Entrada" => "bg-success",
+                                "Salida" => "bg-danger",
+                                "Ajuste" => "bg-warning text-dark",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+
+                                <td>#@item.Id</td>
+
+                                <td>
+                                    @item.Fecha.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                                <td>
+                                    <strong>@item.Codigo</strong>
+                                    <div>@item.Material</div>
+                                </td>
+
+                                <td>@item.UnidadMedida</td>
+
+                                <td>
+                                    <span class="badge @claseTipo">
+                                        @item.Tipo
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    @item.Cantidad.ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    @item.StockAnterior.ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    @item.StockNuevo.ToString("N3")
+                                </td>
+
+                                <td class="text-end">
+                                    @if (item.VariacionStock < 0)
+                                    {
+                                        <span class="text-danger">
+                                            @item.VariacionStock.ToString("+0.000;-0.000;0.000")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success">
+                                            @item.VariacionStock.ToString("+0.000;-0.000;0.000")
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>@item.Origen</td>
+
+                                <td>@(item.Motivo ?? "-")</td>
+
+                                <td>
+                                    @if (item.EsConsistente)
+                                    {
+                                        <span class="badge bg-success">
+                                            Correcto
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Revisar
+                                        </span>
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>

@@ -35,7 +35,8 @@ namespace ConfeccionesYarely.Controllers
 
             if (!ModelState.IsValid)
             {
-                TempData["ErrorPago"] = "Los datos del pago no son válidos.";
+                TempData["ErrorPago"] =
+                    "Los datos del pago no son válidos.";
 
                 return RedirectToAction(
                     "Details", "Pedidos", new { id = pedidoId });
@@ -69,8 +70,27 @@ namespace ConfeccionesYarely.Controllers
             int id,
             int pedidoId)
         {
+            var usuarioSesion = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(usuarioSesion, out int usuarioId))
+            {
+                return Forbid();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorPago"] =
+                    "Los datos proporcionados no son válidos.";
+
+                return RedirectToAction(
+                    "Details", "Pedidos", new { id = pedidoId });
+            }
+
             var resultado = await _pagoService.EliminarPagoAsync(
-                id, pedidoId);
+                id,
+                pedidoId,
+                usuarioId);
 
             if (resultado.Exito)
             {

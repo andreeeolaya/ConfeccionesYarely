@@ -14,6 +14,7 @@ namespace ConfeccionesYarely.Controllers
     {
         private readonly YarelyDbContext _context;
         private readonly ICotizacionService _cotizacionService;
+        private readonly IAuditoriaService _auditoriaService;
 
         private static readonly string[] EstadosValidos = EstadosPedido.Todos;
 
@@ -39,10 +40,14 @@ namespace ConfeccionesYarely.Controllers
             [EstadosPedido.Cancelado] = new()
         };
 
-        public PedidosController(YarelyDbContext context, ICotizacionService cotizacionService)
+        public PedidosController(
+            YarelyDbContext context,
+            ICotizacionService cotizacionService,
+            IAuditoriaService auditoriaService)
         {
             _context = context;
             _cotizacionService = cotizacionService;
+            _auditoriaService = auditoriaService;
         }
 
         private static bool EsTransicionValida(string? estadoActual, string nuevoEstado)
@@ -381,9 +386,19 @@ namespace ConfeccionesYarely.Controllers
                 ? null
                 : pedido.Observaciones.Trim();
 
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync();
+
             _context.Pedidos.Add(pedido);
 
             await _context.SaveChangesAsync();
+
+            await _auditoriaService.RegistrarAsync(
+                "CrearPedido",
+                "Pedidos",
+                $"Pedido ID: {pedido.Id}. Cliente ID: {pedido.ClienteId}. Estado: {pedido.Estado}. Entrega programada: {pedido.FechaEntrega:yyyy-MM-dd}.");
+
+            await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id = pedido.Id });
         }
@@ -494,6 +509,12 @@ namespace ConfeccionesYarely.Controllers
                 return View(pedido);
             }
 
+            var estadoAnterior = existente.Estado;
+            var camposModificados = new List<string>();
+            if (existente.ClienteId != pedido.ClienteId) camposModificados.Add("ClienteId");
+            if (existente.FechaEntrega != pedido.FechaEntrega) camposModificados.Add("FechaEntrega");
+            if (existente.Observaciones != (string.IsNullOrWhiteSpace(pedido.Observaciones) ? null : pedido.Observaciones.Trim())) camposModificados.Add("Observaciones");
+
             existente.ClienteId = pedido.ClienteId;
             existente.FechaEntrega = pedido.FechaEntrega;
             existente.Estado = pedido.Estado;
@@ -503,6 +524,21 @@ namespace ConfeccionesYarely.Controllers
                 : pedido.Observaciones.Trim();
 
             await _context.SaveChangesAsync();
+
+            if (camposModificados.Count > 0)
+            {
+                await _auditoriaService.RegistrarAsync(
+                    "ActualizarPedido", "Pedidos",
+                    $"Pedido ID: {existente.Id}. Campos modificados: {string.Join(", ", camposModificados)}.");
+            }
+
+            if (estadoAnterior != existente.Estado)
+            {
+                await _auditoriaService.RegistrarAsync(
+                    existente.Estado == EstadosPedido.Confirmado ? "ConfirmarPedido" : "CambiarEstadoPedido",
+                    "Pedidos",
+                    $"Pedido ID: {existente.Id}. Estado anterior: {estadoAnterior}. Estado nuevo: {existente.Estado}.");
+            }
 
             await transaccion.CommitAsync();
 
@@ -563,6 +599,11 @@ namespace ConfeccionesYarely.Controllers
             pedido.MotivoRechazoCotizacion = null;
 
             await _context.SaveChangesAsync();
+            await _auditoriaService.RegistrarAsync(
+                "GenerarCotizacion",
+                "Cotizaciones",
+                $"Pedido ID: {pedido.Id}. Total: S/ {pedido.Total:0.00}. Vencimiento: {pedido.FechaVencimientoCotizacion:yyyy-MM-dd}. Estado: {pedido.Estado}.");
+
             await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id });
@@ -605,6 +646,11 @@ namespace ConfeccionesYarely.Controllers
             pedido.MotivoRechazoCotizacion = null;
 
             await _context.SaveChangesAsync();
+            await _auditoriaService.RegistrarAsync(
+                "AceptarCotizacion",
+                "Cotizaciones",
+                $"Pedido ID: {pedido.Id}. Cotización aceptada.");
+
             await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id });
@@ -644,6 +690,11 @@ namespace ConfeccionesYarely.Controllers
             pedido.Estado = EstadosPedido.Cancelado;
 
             await _context.SaveChangesAsync();
+            await _auditoriaService.RegistrarAsync(
+                "RechazarCotizacion",
+                "Cotizaciones",
+                $"Pedido ID: {pedido.Id}. Cotización rechazada. Estado nuevo: {pedido.Estado}.");
+
             await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id });
@@ -683,9 +734,15 @@ namespace ConfeccionesYarely.Controllers
                 return RedirectToAction(nameof(Details), new { id });
             }
 
+            var estadoAnterior = pedido.Estado;
             pedido.Estado = EstadosPedido.Confirmado;
 
             await _context.SaveChangesAsync();
+            await _auditoriaService.RegistrarAsync(
+                "ConfirmarPedido",
+                "Pedidos",
+                $"Pedido ID: {pedido.Id}. Estado anterior: {estadoAnterior}. Estado nuevo: {pedido.Estado}.");
+
             await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id });
@@ -744,6 +801,11 @@ namespace ConfeccionesYarely.Controllers
             await _context.SaveChangesAsync();
 
             await RecalcularTotalPedidoAsync(detalle.PedidoId);
+
+            await _auditoriaService.RegistrarAsync(
+                "AgregarDetallePedido",
+                "Pedidos",
+                $"Pedido ID: {detalle.PedidoId}. Detalle ID: {detalle.Id}. Prenda ID: {detalle.PrendaId}. Cantidad: {detalle.Cantidad}. Subtotal: S/ {detalle.Subtotal:0.00}.");
 
             await transaccion.CommitAsync();
 
@@ -812,6 +874,11 @@ namespace ConfeccionesYarely.Controllers
             _cotizacionService.RecalcularTotalesPedido(pedido, pagos);
 
             await _context.SaveChangesAsync();
+
+            await _auditoriaService.RegistrarAsync(
+                "EliminarDetallePedido",
+                "Pedidos",
+                $"Pedido ID: {pedidoId}. Detalle ID: {id}. Prenda ID: {detalle.PrendaId}. Cantidad: {detalle.Cantidad}. Nuevo total: S/ {pedido.Total:0.00}.");
 
             await transaccion.CommitAsync();
 
@@ -890,9 +957,43 @@ namespace ConfeccionesYarely.Controllers
                 }
             }
 
+            var estadoAnterior = pedido.Estado;
             pedido.Estado = nuevoEstado;
 
             await _context.SaveChangesAsync();
+
+            if (nuevoEstado == EstadosPedido.Entregado)
+            {
+                var totalPrendas = pedido.Detalles
+                    .Sum(d => (long)d.Cantidad);
+
+                var saldoPendiente = pedido.Total - pedido.Adelanto;
+
+                await _auditoriaService.RegistrarAsync(
+                    "CerrarPedido",
+                    "Pedidos",
+                    $"Pedido ID: {pedido.Id}. " +
+                    $"Cliente ID: {pedido.ClienteId}. " +
+                    $"Estado anterior: {estadoAnterior}. " +
+                    $"Estado nuevo: {nuevoEstado}. " +
+                    $"Prendas entregadas: {totalPrendas}. " +
+                    $"Total: S/ {pedido.Total:0.00}. " +
+                    $"Total pagado: S/ {pedido.Adelanto:0.00}. " +
+                    $"Saldo pendiente: S/ {saldoPendiente:0.00}. " +
+                    "Entregas completas y conformidad confirmada.");
+            }
+            else
+            {
+                await _auditoriaService.RegistrarAsync(
+                    nuevoEstado == EstadosPedido.Confirmado
+                        ? "ConfirmarPedido"
+                        : "CambiarEstadoPedido",
+                    "Pedidos",
+                    $"Pedido ID: {pedido.Id}. " +
+                    $"Estado anterior: {estadoAnterior}. " +
+                    $"Estado nuevo: {nuevoEstado}.");
+            }
+
             await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id });
@@ -983,6 +1084,11 @@ namespace ConfeccionesYarely.Controllers
             _context.Pedidos.Remove(pedido);
 
             await _context.SaveChangesAsync();
+
+            await _auditoriaService.RegistrarAsync(
+                "EliminarPedido",
+                "Pedidos",
+                $"Pedido ID: {id}. Cliente ID: {pedido.ClienteId}. Estado: {pedido.Estado}.");
 
             await transaccion.CommitAsync();
 

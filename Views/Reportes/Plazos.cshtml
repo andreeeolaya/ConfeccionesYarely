@@ -1,0 +1,567 @@
+﻿@model ConfeccionesYarely.ViewModels.ReportePagosViewModel
+
+@{
+    ViewData["Title"] = "Reporte de pagos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Reporte de pagos</h2>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Volver
+    </a>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total de pagos</h6>
+                <h3>@Model.TotalPagos</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Importe total de pedidos</h6>
+                <h3>
+                    S/ @Model.ImporteTotalPedidos.ToString("N2")
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total recaudado</h6>
+                <h3 class="text-success">
+                    S/ @Model.TotalRecaudado.ToString("N2")
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Saldo pendiente</h6>
+                <h3 class="text-danger">
+                    S/ @Model.SaldoTotalPendiente.ToString("N2")
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Anticipos</h6>
+                <h3 class="text-primary">
+                    S/ @Model.TotalAnticipos.ToString("N2")
+                </h3>
+                <small class="text-muted">
+                    @Model.CantidadAnticipos registros
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Abonos</h6>
+                <h3 class="text-primary">
+                    S/ @Model.TotalAbonos.ToString("N2")
+                </h3>
+                <small class="text-muted">
+                    @Model.CantidadAbonos registros
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Pagos finales</h6>
+                <h3 class="text-success">
+                    S/ @Model.TotalPagosFinales.ToString("N2")
+                </h3>
+                <small class="text-muted">
+                    @Model.CantidadPagosFinales registros
+                </small>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Estado de recaudación</strong>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row text-center mb-4">
+
+            <div class="col-md-3">
+                <h6 class="text-muted">Total de pedidos</h6>
+                <h4>@Model.TotalPedidos</h4>
+            </div>
+
+            <div class="col-md-3">
+                <h6 class="text-muted">Pedidos pagados</h6>
+                <h4 class="text-success">
+                    @Model.PedidosPagados
+                </h4>
+            </div>
+
+            <div class="col-md-3">
+                <h6 class="text-muted">Pedidos con saldo</h6>
+                <h4 class="text-danger">
+                    @Model.PedidosConSaldo
+                </h4>
+            </div>
+
+            <div class="col-md-3">
+                <h6 class="text-muted">Pedidos sin importe</h6>
+                <h4 class="text-secondary">
+                    @Model.PedidosSinImporte
+                </h4>
+            </div>
+
+        </div>
+
+        <h6>Porcentaje de recaudación</h6>
+
+        @if (Model.ImporteTotalPedidos > 0)
+        {
+            var porcentajeBarra = Math.Clamp(
+                Model.PorcentajeRecaudacion, 0m, 100m);
+
+            var anchoBarra = porcentajeBarra.ToString(
+                "0.##",
+                System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+            <h3 class="text-success">
+                @Model.PorcentajeRecaudacion.ToString("N2")%
+            </h3>
+
+            <div class="progress mb-2" style="height: 22px;">
+
+                <div class="progress-bar bg-success"
+                     role="progressbar"
+                     style="width: @anchoBarra;"
+                     aria-valuenow="@porcentajeBarra"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+
+            </div>
+        }
+        else
+        {
+            <h4 class="text-muted">No disponible</h4>
+        }
+
+        <small class="text-muted">
+            El porcentaje excluye los pedidos cancelados.
+        </small>
+
+        <hr />
+
+        <p class="mb-1">
+            <strong>Pagos de pedidos cancelados:</strong>
+            S/ @Model.PagosPedidosCancelados.ToString("N2")
+        </p>
+
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Consistencia financiera</strong>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row text-center mb-3">
+
+            <div class="col-md-4">
+                <h6 class="text-muted">Pedidos consistentes</h6>
+                <h4 class="text-success">
+                    @Model.PedidosConsistentes
+                </h4>
+            </div>
+
+            <div class="col-md-4">
+                <h6 class="text-muted">Pedidos inconsistentes</h6>
+                <h4 class="text-danger">
+                    @Model.PedidosInconsistentes
+                </h4>
+            </div>
+
+            <div class="col-md-4">
+                <h6 class="text-muted">Pagos inconsistentes</h6>
+                <h4 class="text-danger">
+                    @Model.PagosInconsistentes
+                </h4>
+            </div>
+
+        </div>
+
+        @if (!Model.Pedidos.Any() && !Model.Pagos.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen registros financieros.
+            </div>
+        }
+        else if (Model.PedidosInconsistentes == 0 &&
+                 Model.PagosInconsistentes == 0)
+        {
+            <div class="alert alert-success mb-0">
+                Los importes de los pedidos y los pagos
+                registrados son consistentes.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger mb-0">
+                Se encontraron inconsistencias financieras.
+                Revise los importes y registros de pagos.
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Recaudación por método de pago</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Pagos.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen pagos registrados.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                    table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Método</th>
+                            <th>Cantidad de pagos</th>
+                            <th>Importe total</th>
+                            <th>Participación</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var grupo in Model.Pagos
+                            .GroupBy(p => p.Metodo)
+                            .OrderByDescending(g => g.Sum(p => p.Monto)))
+                        {
+                            var importe = grupo.Sum(p => p.Monto);
+
+                            var porcentaje = Model.TotalRecaudado == 0
+                                ? 0m
+                                : importe / Model.TotalRecaudado * 100m;
+
+                            <tr>
+
+                                <td>@grupo.Key</td>
+
+                                <td class="text-center">
+                                    @grupo.Count()
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @importe.ToString("N2")
+                                </td>
+
+                                <td class="text-center">
+                                    @porcentaje.ToString("N2")%
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Estado financiero por pedido</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Pedidos.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen pedidos registrados.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                    table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Pedido</th>
+                            <th>Cliente</th>
+                            <th>Estado</th>
+                            <th>Total</th>
+                            <th>Pagado</th>
+                            <th>Saldo</th>
+                            <th>Exceso</th>
+                            <th>Número de pagos</th>
+                            <th>Estado de pago</th>
+                            <th>Validación</th>
+                            <th>Acción</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Pedidos)
+                        {
+                            var claseEstado = item.EstadoPago switch
+                            {
+                                "Pagado" => "bg-success",
+                                "Pago parcial" => "bg-warning text-dark",
+                                "Sin pagos" => "bg-danger",
+                                "Revisar" => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+
+                                <td>#@item.Id</td>
+
+                                <td>@item.Cliente</td>
+
+                                <td>@item.Estado</td>
+
+                                <td class="text-end">
+                                    S/ @item.Total.ToString("N2")
+                                </td>
+
+                                <td class="text-end text-success">
+                                    S/ @item.TotalPagado.ToString("N2")
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @item.SaldoPendiente.ToString("N2")
+                                </td>
+
+                                <td class="text-end">
+                                    S/ @item.ExcesoPago.ToString("N2")
+                                </td>
+
+                                <td class="text-center">
+                                    @item.NumeroPagos
+                                </td>
+
+                                <td>
+                                    <span class="badge @claseEstado">
+                                        @item.EstadoPago
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (item.EsConsistente)
+                                    {
+                                        <span class="badge bg-success">
+                                            Correcto
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Revisar
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Pedidos"
+                                       asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        Detalle
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <strong>Historial de pagos registrados</strong>
+    </div>
+
+    <div class="card-body">
+
+        @if (!Model.Pagos.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No existen pagos para mostrar.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped
+                    table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Pago</th>
+                            <th>Pedido</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Método</th>
+                            <th>Referencia</th>
+                            <th>Responsable</th>
+                            <th>Observación</th>
+                            <th>Monto</th>
+                            <th>Validación</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Pagos)
+                        {
+                            <tr>
+
+                                <td>#@item.Id</td>
+
+                                <td>
+                                    <a asp-controller="Pedidos"
+                                       asp-action="Details"
+                                       asp-route-id="@item.PedidoId">
+                                        #@item.PedidoId
+                                    </a>
+                                </td>
+
+                                <td>@item.Cliente</td>
+
+                                <td>
+                                    @item.FechaPago.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        @item.TipoPago
+                                    </span>
+                                </td>
+
+                                <td>@item.Metodo</td>
+
+                                <td>@(item.NumeroReferencia ?? "-")</td>
+
+                                <td>@item.Responsable</td>
+
+                                <td>@(item.Observacion ?? "-")</td>
+
+                                <td class="text-end text-success">
+                                    S/ @item.Monto.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @if (item.EsConsistente)
+                                    {
+                                        <span class="badge bg-success">
+                                            Correcto
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Revisar
+                                        </span>
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="9" class="text-end">
+                                Total recaudado
+                            </th>
+
+                            <th class="text-end">
+                                S/ @Model.TotalRecaudado.ToString("N2")
+                            </th>
+
+                            <th></th>
+                        </tr>
+                    </tfoot>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>

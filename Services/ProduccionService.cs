@@ -1,6 +1,7 @@
 ﻿using ConfeccionesYarely.Data;
 using ConfeccionesYarely.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace ConfeccionesYarely.Services;
 
@@ -8,19 +9,22 @@ public class ProduccionService : IProduccionService
 {
     private readonly YarelyDbContext _db;
 
-    public ProduccionService(YarelyDbContext db)
+    private readonly IAuditoriaService _auditoriaService;
+
+    public ProduccionService(YarelyDbContext db, IAuditoriaService auditoriaService)
     {
         _db = db;
+        _auditoriaService = auditoriaService;
     }
 
-  
+
     public async Task<OrdenProduccion> CrearOrdenAsync(
         int pedidoId,
         int? responsableId,
         string? observaciones)
     {
         await using var tx =
-            await _db.Database.BeginTransactionAsync();
+            await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
         var pedido = await _db.Pedidos
             .Include(p => p.Detalles)
@@ -98,16 +102,28 @@ public class ProduccionService : IProduccionService
             _db.AvancesProduccion.Add(avance);
         }
 
+        string estadoPedidoAnterior = pedido.Estado;
         pedido.Estado = "En producción";
 
         await _db.SaveChangesAsync();
+
+        await _auditoriaService.RegistrarAsync(
+            "CrearOrdenProduccion", "Produccion",
+            $"Orden ID: {orden.Id}. Pedido ID: {pedidoId}. Etapas: {etapas.Count}.");
+
+        if (responsableId.HasValue)
+            await _auditoriaService.RegistrarAsync(
+                "AsignarResponsable", "Produccion",
+                $"Orden ID: {orden.Id}. Responsable ID: {responsableId}.");
+
+        await AuditarEstadoPedidoAsync(pedido, estadoPedidoAnterior);
 
         await tx.CommitAsync();
 
         return orden;
     }
 
-    
+
     public async Task RegistrarAvanceAsync(
         int ordenId,
         int etapaId,
@@ -129,6 +145,9 @@ public class ProduccionService : IProduccionService
             throw new InvalidOperationException(
                 "Estado de etapa no válido.");
         }
+
+        await using var tx = await _db.Database.BeginTransactionAsync(
+            IsolationLevel.Serializable);
 
         var orden = await _db.OrdenesProduccion
             .FirstOrDefaultAsync(o => o.Id == ordenId);
@@ -180,6 +199,11 @@ public class ProduccionService : IProduccionService
             _db.AvancesProduccion.Add(avance);
         }
 
+        string estadoOrdenAnterior = orden.Estado;
+        int? operarioAnterior = avance.OperarioId;
+        int porcentajeAnterior = avance.Porcentaje;
+        string estadoEtapaAnterior = avance.Estado;
+
         avance.OperarioId = operarioId;
         avance.Porcentaje = porcentaje;
         avance.Estado = estado;
@@ -209,21 +233,38 @@ public class ProduccionService : IProduccionService
             .Where(a => a.OrdenProduccionId == ordenId)
             .ToListAsync();
 
+        Pedido? pedido = null;
+        string? estadoPedidoAnterior = null;
+
         if (avances.Count > 0 &&
             avances.All(a => a.Estado == "Finalizada"))
         {
             orden.Estado = "Control de calidad";
 
-            var pedido = await _db.Pedidos
+            pedido = await _db.Pedidos
                 .FindAsync(orden.PedidoId);
 
             if (pedido != null)
             {
+                estadoPedidoAnterior = pedido.Estado;
                 pedido.Estado = "Control de calidad";
             }
         }
 
         await _db.SaveChangesAsync();
+
+        if (operarioAnterior != operarioId)
+            await _auditoriaService.RegistrarAsync(
+                "AsignarOperario", "Produccion",
+                $"Orden ID: {ordenId}. Etapa ID: {etapaId}. Operario anterior: {operarioAnterior?.ToString() ?? "Sin asignar"}. Nuevo operario ID: {operarioId}.");
+
+        await _auditoriaService.RegistrarAsync(
+            "RegistrarAvanceProduccion", "Produccion",
+            $"Orden ID: {ordenId}. Etapa ID: {etapaId}. Operario ID: {operarioId}. Avance: {porcentajeAnterior}% a {porcentaje}%. Estado: {estadoEtapaAnterior} a {estado}.");
+
+        await AuditarEstadoOrdenAsync(orden, estadoOrdenAnterior);
+        await AuditarEstadoPedidoAsync(pedido, estadoPedidoAnterior);
+        await tx.CommitAsync();
     }
 
     // CONTROL DE CALIDAD
@@ -241,6 +282,9 @@ public class ProduccionService : IProduccionService
             throw new InvalidOperationException(
                 "Resultado no válido.");
         }
+
+        await using var tx = await _db.Database.BeginTransactionAsync(
+            IsolationLevel.Serializable);
 
         var orden = await _db.OrdenesProduccion
             .Include(o => o.Avances)
@@ -269,6 +313,10 @@ public class ProduccionService : IProduccionService
                 "Inspector no válido.");
         }
 
+        string estadoOrdenAnterior = orden.Estado;
+        Pedido? pedido = await _db.Pedidos.FindAsync(orden.PedidoId);
+        string? estadoPedidoAnterior = pedido?.Estado;
+
         var control = new ControlCalidad
         {
             OrdenProduccionId = ordenId,
@@ -286,9 +334,6 @@ public class ProduccionService : IProduccionService
             orden.Estado = "Finalizada";
             orden.FechaFin = DateTime.Today;
 
-            var pedido = await _db.Pedidos
-                .FindAsync(orden.PedidoId);
-
             if (pedido != null)
                 pedido.Estado = "Listo para entrega";
         }
@@ -297,13 +342,42 @@ public class ProduccionService : IProduccionService
         {
             orden.Estado = "En proceso";
 
-            var pedido = await _db.Pedidos
-                .FindAsync(orden.PedidoId);
-
             if (pedido != null)
                 pedido.Estado = "En producción";
         }
 
         await _db.SaveChangesAsync();
+
+        await _auditoriaService.RegistrarAsync(
+            "RegistrarControlCalidad", "Produccion",
+            $"Orden ID: {ordenId}. Inspector ID: {inspectorId}. Resultado: {resultado}.");
+
+        await AuditarEstadoOrdenAsync(orden, estadoOrdenAnterior);
+        await AuditarEstadoPedidoAsync(pedido, estadoPedidoAnterior);
+
+        if (resultado == "Aprobado" && estadoOrdenAnterior != "Finalizada")
+            await _auditoriaService.RegistrarAsync(
+                "FinalizarProduccion", "Produccion",
+                $"Orden ID: {ordenId}. Pedido ID: {orden.PedidoId}. Control de calidad aprobado.");
+
+        await tx.CommitAsync();
+    }
+
+    private async Task AuditarEstadoOrdenAsync(
+        OrdenProduccion orden, string anterior)
+    {
+        if (anterior != orden.Estado)
+            await _auditoriaService.RegistrarAsync(
+                "CambiarEstadoProduccion", "Produccion",
+                $"Orden ID: {orden.Id}. Estado anterior: {anterior}. Estado nuevo: {orden.Estado}.");
+    }
+
+    private async Task AuditarEstadoPedidoAsync(
+        Pedido? pedido, string? anterior)
+    {
+        if (pedido != null && anterior != null && anterior != pedido.Estado)
+            await _auditoriaService.RegistrarAsync(
+                "CambiarEstadoPedido", "Pedidos",
+                $"Pedido ID: {pedido.Id}. Estado anterior: {anterior}. Estado nuevo: {pedido.Estado}. Origen: Produccion.");
     }
 }
