@@ -1,23 +1,16 @@
 ﻿@model ConfeccionesYarely.Models.Pedido
 
 @{
-    ViewData["Title"] = $"Pedido #{Model.Id}";
-    var saldo = Model.Total - Model.Adelanto;
+    ViewData["Title"] = "Eliminar pedido";
 }
 
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">Pedido #@Model.Id — <span class="badge bg-dark">@Model.Estado</span></h2>
-        <div>
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark">Editar cabecera</a>
-            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
-        </div>
-    </div>
+    <h2 class="mb-3">Eliminar pedido #@Model.Id</h2>
 
-    @if (TempData["ErrorDetalle"] != null)
-    {
-        <div class="alert alert-danger">@TempData["ErrorDetalle"]</div>
-    }
+    <div class="alert alert-warning">
+        ¿Está seguro de que desea eliminar este pedido?
+        Esta acción no se puede deshacer.
+    </div>
 
     <div class="card mb-4">
         <div class="card-body">
@@ -25,152 +18,35 @@
                 <dt class="col-sm-3">Cliente</dt>
                 <dd class="col-sm-9">@(Model.Cliente?.Nombre ?? "-")</dd>
 
-                <dt class="col-sm-3">Fecha registro</dt>
-                <dd class="col-sm-9">@Model.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
-
-                <dt class="col-sm-3">Fecha entrega</dt>
+                <dt class="col-sm-3">Fecha de entrega</dt>
                 <dd class="col-sm-9">@Model.FechaEntrega.ToString("dd/MM/yyyy")</dd>
+
+                <dt class="col-sm-3">Estado</dt>
+                <dd class="col-sm-9">@Model.Estado</dd>
 
                 <dt class="col-sm-3">Total</dt>
                 <dd class="col-sm-9">@Model.Total.ToString("0.00")</dd>
 
-                <dt class="col-sm-3">Adelanto</dt>
+                <dt class="col-sm-3">Total pagado</dt>
                 <dd class="col-sm-9">@Model.Adelanto.ToString("0.00")</dd>
 
                 <dt class="col-sm-3">Saldo pendiente</dt>
-                <dd class="col-sm-9"><strong>@saldo.ToString("0.00")</strong></dd>
-
-                <dt class="col-sm-3">Observaciones</dt>
-                <dd class="col-sm-9">@(Model.Observaciones ?? "-")</dd>
+                <dd class="col-sm-9">@Math.Max(0m, Model.Total - Model.Adelanto).ToString("0.00")</dd>
             </dl>
         </div>
     </div>
 
-    <form asp-action="CambiarEstado" method="post" class="row g-2 align-items-center mb-4">
+    <form asp-action="Delete" method="post">
         @Html.AntiForgeryToken()
-        <input type="hidden" name="id" value="@Model.Id" />
-        <div class="col-auto">
-            <label for="nuevoEstado" class="col-form-label">Cambiar estado:</label>
-        </div>
-        <div class="col-md-3">
-            <select id="nuevoEstado" name="nuevoEstado" asp-items="ViewBag.Estados" class="form-select"></select>
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-dark">Actualizar estado</button>
-        </div>
+
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-danger">
+            Confirmar eliminación
+        </button>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Cancelar
+        </a>
     </form>
-
-    <h4 class="mb-3">Agregar ítem de prenda</h4>
-    <form asp-action="AgregarDetalle" method="post" class="row g-2 mb-4">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="PedidoId" value="@Model.Id" />
-
-        <div class="col-md-3">
-            <label class="form-label">Prenda</label>
-            <select name="PrendaId" asp-items="ViewBag.Prendas" class="form-select" required>
-                <option value="">-- Prenda --</option>
-            </select>
-        </div>
-
-        <div class="col-md-2">
-            <label class="form-label">Talla</label>
-            <select name="TallaId" asp-items="ViewBag.Tallas" class="form-select" required>
-                <option value="">-- Talla --</option>
-            </select>
-        </div>
-
-        <div class="col-md-2">
-            <label class="form-label">Color</label>
-            <select name="ColorId" asp-items="ViewBag.Colores" class="form-select" required>
-                <option value="">-- Color --</option>
-            </select>
-        </div>
-
-        <div class="col-md-2">
-            <label class="form-label">Diseño</label>
-            <select name="DiseñoId" asp-items="ViewBag.Diseños" class="form-select">
-                <option value="">-- Sin diseño --</option>
-            </select>
-        </div>
-
-        <div class="col-md-1">
-            <label class="form-label">Cant.</label>
-            <input name="Cantidad" type="number" min="1" value="1" class="form-control" required />
-        </div>
-
-        <div class="col-md-2">
-            <label class="form-label">P. Unit. (opcional)</label>
-            <input name="PrecioUnitario" type="number" step="0.01" min="0" placeholder="Auto" class="form-control" />
-        </div>
-
-        <div class="col-12">
-            <button type="submit" class="btn btn-dark">Agregar detalle</button>
-        </div>
-    </form>
-
-    <h4 class="mb-3">Detalle del pedido</h4>
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Prenda</th>
-                    <th>Talla</th>
-                    <th>Color</th>
-                    <th>Diseño</th>
-                    <th class="text-end">Cantidad</th>
-                    <th class="text-end">P. Unitario</th>
-                    <th class="text-end">Subtotal</th>
-                    <th class="text-end">Acción</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (!Model.Detalles.Any())
-                {
-                    <tr>
-                        <td colspan="8" class="text-center text-muted py-3">Aún no hay prendas agregadas a este pedido.</td>
-                    </tr>
-                }
-                else
-                {
-                    @foreach (var det in Model.Detalles)
-                    {
-                        <tr>
-                            <td>@(det.Prenda?.Nombre ?? "-")</td>
-                            <td>@(det.Talla?.Codigo ?? "-")</td>
-                            <td>@(det.Color?.Nombre ?? "-")</td>
-                            <td>
-                                @if (det.Diseño != null)
-                                {
-                                    @det.Diseño.Nombre
-                                    @if (det.Diseño.Aprobado)
-                                    {
-                                        <span class="badge bg-success">Aprobado</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-warning text-dark">Pendiente</span>
-                                    }
-                                }
-                                else
-                                {
-                                    <span>-</span>
-                                }
-                            </td>
-                            <td class="text-end">@det.Cantidad</td>
-                            <td class="text-end">@det.PrecioUnitario.ToString("0.00")</td>
-                            <td class="text-end">@det.Subtotal.ToString("0.00")</td>
-                            <td class="text-end">
-                                <form asp-action="EliminarDetalle" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@det.Id" />
-                                    <input type="hidden" name="pedidoId" value="@Model.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-    </div>
 </div>

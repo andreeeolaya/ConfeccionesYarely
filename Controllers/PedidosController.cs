@@ -52,7 +52,8 @@ namespace ConfeccionesYarely.Controllers
                 return true;
             }
 
-            return TransicionesPermitidas.TryGetValue(estadoActual, out var destinos) && destinos.Contains(nuevoEstado);
+            return TransicionesPermitidas.TryGetValue(estadoActual, out var destinos)
+                && destinos.Contains(nuevoEstado);
         }
 
         private async Task<string?> ValidarConfirmacionPedidoAsync(Pedido pedido)
@@ -74,15 +75,75 @@ namespace ConfeccionesYarely.Controllers
                 return "No se puede confirmar el pedido: la cotización debe estar emitida y aceptada.";
             }
 
-            if (pedido.FechaVencimientoCotizacion.HasValue && pedido.FechaVencimientoCotizacion.Value.Date < DateTime.Today)
+            if (pedido.FechaVencimientoCotizacion.HasValue &&
+                pedido.FechaVencimientoCotizacion.Value.Date < DateTime.Today)
             {
                 return "No se puede confirmar el pedido: la cotización aceptada está vencida.";
             }
 
             var totalPagado = pagos.Sum(p => p.Monto);
-            if (totalPagado <= 0 && pedido.Adelanto <= 0)
+
+            if (totalPagado <= 0)
             {
                 return "No se puede confirmar el pedido: debe registrar al menos un anticipo antes de confirmar.";
+            }
+
+            return null;
+        }
+
+        private async Task<string?> ValidarCierrePedidoAsync(Pedido pedido)
+        {
+            if (pedido.Estado != EstadosPedido.ListoParaEntrega)
+            {
+                return "El pedido debe estar en estado 'Listo para entrega' antes de cerrarlo.";
+            }
+
+            if (pedido.Detalles.Count == 0 ||
+                pedido.Detalles.Any(d => d.Cantidad <= 0 || d.PrecioUnitario <= 0m))
+            {
+                return "No se puede cerrar un pedido sin prendas válidas.";
+            }
+
+            var entregas = await _context.Entregas
+                .AsNoTracking()
+                .Where(e => e.PedidoId == pedido.Id)
+                .ToListAsync();
+
+            var cantidadesEntregadas = entregas
+                .GroupBy(e => e.DetallePedidoId)
+                .ToDictionary(g => g.Key, g => g.Sum(e => (long)e.CantidadEntregada));
+
+            if (entregas.Count == 0 || pedido.Detalles.Any(d =>
+                !cantidadesEntregadas.TryGetValue(d.Id, out var cantidad) ||
+                cantidad != d.Cantidad))
+            {
+                return "No se puede cerrar el pedido: las cantidades entregadas deben coincidir con todas las prendas solicitadas.";
+            }
+
+            if (entregas.Any(e => !e.ConformidadCliente))
+            {
+                return "No se puede cerrar el pedido: existen entregas sin conformidad del cliente.";
+            }
+
+            var pagos = await _context.Pagos
+                .AsNoTracking()
+                .Where(p => p.PedidoId == pedido.Id)
+                .ToListAsync();
+
+            var totalCalculado = pedido.Detalles.Sum(d =>
+                _cotizacionService.CalcularSubtotalDetalle(d));
+            var totalPagado = pagos.Sum(p => p.Monto);
+
+            if (totalCalculado <= 0m || pagos.Any(p => p.Monto <= 0m) ||
+                pedido.Total != totalCalculado || pedido.Adelanto != totalPagado ||
+                totalPagado > totalCalculado)
+            {
+                return "No se puede cerrar el pedido: existen inconsistencias en los importes. Revise los datos antes de continuar.";
+            }
+
+            if (totalPagado < totalCalculado)
+            {
+                return $"No se puede cerrar el pedido: existe un saldo pendiente de S/ {totalCalculado - totalPagado:0.00}.";
             }
 
             return null;
@@ -153,6 +214,7 @@ namespace ConfeccionesYarely.Controllers
                 .ToListAsync();
 
             _cotizacionService.RecalcularTotalesPedido(pedido, pagos);
+
             await _context.SaveChangesAsync();
         }
 
@@ -167,6 +229,7 @@ namespace ConfeccionesYarely.Controllers
             if (!string.IsNullOrWhiteSpace(buscar))
             {
                 var filtro = buscar.Trim();
+
                 query = query.Where(p =>
                     (p.Cliente != null && p.Cliente.Nombre.Contains(filtro)) ||
                     p.Estado.Contains(filtro) ||
@@ -182,7 +245,26 @@ namespace ConfeccionesYarely.Controllers
             ViewBag.EstadoFiltro = estado;
             ViewBag.EstadosFiltro = new SelectList(EstadosValidos, estado);
 
-            var lista = await query.OrderByDescending(p => p.Id).ToListAsync();
+            var lista = await query
+                .OrderByDescending(p => p.Id)
+                .ToListAsync();
+
+            var pedidosIds = lista.Select(p => p.Id).ToList();
+
+            var pagos = await _context.Pagos
+                .AsNoTracking()
+                .Where(p => pedidosIds.Contains(p.PedidoId))
+                .ToListAsync();
+
+            var pagosPorPedido = pagos.ToLookup(p => p.PedidoId);
+
+            foreach (var pedido in lista)
+            {
+                _cotizacionService.RecalcularTotalesPedido(
+                    pedido,
+                    pagosPorPedido[pedido.Id]);
+            }
+
             return View(lista);
         }
 
@@ -213,14 +295,40 @@ namespace ConfeccionesYarely.Controllers
 
             var pagosPedido = await _context.Pagos
                 .AsNoTracking()
+                .Include(p => p.RegistradoPor)
                 .Where(p => p.PedidoId == pedido.Id)
                 .OrderByDescending(p => p.FechaPago)
+                .ThenByDescending(p => p.Id)
                 .ToListAsync();
 
+            var entregasPedido = await _context.Entregas
+                .AsNoTracking()
+                .Include(e => e.Responsable)
+                .Include(e => e.DetallePedido)
+                    .ThenInclude(d => d!.Prenda)
+                .Include(e => e.DetallePedido)
+                    .ThenInclude(d => d!.Talla)
+                .Include(e => e.DetallePedido)
+                    .ThenInclude(d => d!.Color)
+                .Where(e => e.PedidoId == pedido.Id)
+                .OrderByDescending(e => e.FechaEntrega)
+                .ThenByDescending(e => e.Id)
+                .ToListAsync();
+
+            _cotizacionService.RecalcularTotalesPedido(pedido, pagosPedido);
+
             await CargarCombosDetalleAsync();
+
             ViewBag.Estados = new SelectList(EstadosValidos, pedido.Estado);
+
             ViewBag.Pagos = pagosPedido;
-            ViewBag.SaldoPendiente = _cotizacionService.CalcularSaldoPendiente(pedido.Total, pagosPedido);
+
+            ViewBag.SaldoPendiente = _cotizacionService.CalcularSaldoPendiente(
+                pedido.Total,
+                pagosPedido);
+
+            ViewBag.Entregas = entregasPedido;
+
             return View(pedido);
         }
 
@@ -228,29 +336,37 @@ namespace ConfeccionesYarely.Controllers
         public async Task<IActionResult> Create()
         {
             await CargarCombosPedidoAsync(estado: EstadosPedido.Recibido);
+
             var modelo = new Pedido
             {
                 FechaEntrega = DateTime.Today.AddDays(7),
                 Estado = EstadosPedido.Recibido,
-                Adelanto = 0,
-                Total = 0
+                Adelanto = 0m,
+                Total = 0m
             };
+
             return View(modelo);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Administrador,RecepcionVentas")]
-        public async Task<IActionResult> Create(Pedido pedido)
+        public async Task<IActionResult> Create(
+            [Bind("ClienteId,FechaEntrega,Observaciones")] Pedido pedido)
         {
+            pedido.Total = 0m;
+            pedido.Adelanto = 0m;
+            pedido.Estado = EstadosPedido.Recibido;
+
+            ModelState.Remove(nameof(Pedido.Total));
+            ModelState.Remove(nameof(Pedido.Adelanto));
+            ModelState.Remove(nameof(Pedido.Estado));
+
             if (pedido.FechaEntrega.Date < DateTime.Today)
             {
-                ModelState.AddModelError(nameof(pedido.FechaEntrega), "La fecha de entrega no puede ser anterior a hoy.");
-            }
-
-            if (pedido.Adelanto < 0)
-            {
-                ModelState.AddModelError(nameof(pedido.Adelanto), "El adelanto no puede ser negativo.");
+                ModelState.AddModelError(
+                    nameof(pedido.FechaEntrega),
+                    "La fecha de entrega no puede ser anterior a hoy.");
             }
 
             if (!ModelState.IsValid)
@@ -260,15 +376,13 @@ namespace ConfeccionesYarely.Controllers
             }
 
             pedido.FechaRegistro = DateTime.UtcNow;
-            pedido.Estado = EstadosValidos.Contains(pedido.Estado) ? pedido.Estado : EstadosPedido.Recibido;
-            pedido.Total = 0;
-            if (pedido.Adelanto < 0)
-            {
-                pedido.Adelanto = 0;
-            }
-            pedido.Observaciones = string.IsNullOrWhiteSpace(pedido.Observaciones) ? null : pedido.Observaciones.Trim();
+
+            pedido.Observaciones = string.IsNullOrWhiteSpace(pedido.Observaciones)
+                ? null
+                : pedido.Observaciones.Trim();
 
             _context.Pedidos.Add(pedido);
+
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Details), new { id = pedido.Id });
@@ -283,6 +397,7 @@ namespace ConfeccionesYarely.Controllers
             }
 
             var pedido = await _context.Pedidos.FindAsync(id);
+
             if (pedido == null)
             {
                 return NotFound();
@@ -291,18 +406,26 @@ namespace ConfeccionesYarely.Controllers
             if (EstadosBloqueadosEdicion.Contains(pedido.Estado))
             {
                 TempData["ErrorEstado"] = $"No se puede editar un pedido cuando está en estado '{pedido.Estado}'.";
+
                 return RedirectToAction(nameof(Details), new { id = pedido.Id });
             }
 
             await CargarCombosPedidoAsync(pedido.ClienteId, pedido.Estado);
+
             return View(pedido);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Administrador,RecepcionVentas")]
-        public async Task<IActionResult> Edit(int id, Pedido pedido)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,ClienteId,FechaEntrega,Estado,Observaciones")] Pedido pedido)
         {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             if (id != pedido.Id)
             {
                 return NotFound();
@@ -320,48 +443,68 @@ namespace ConfeccionesYarely.Controllers
             if (EstadosBloqueadosEdicion.Contains(existente.Estado))
             {
                 TempData["ErrorEstado"] = $"No se puede editar un pedido cuando está en estado '{existente.Estado}'.";
+
                 return RedirectToAction(nameof(Details), new { id = existente.Id });
             }
 
-            var totalActual = existente.Detalles.Sum(d => _cotizacionService.CalcularSubtotalDetalle(d));
+            var pagos = await _context.Pagos
+                .AsNoTracking()
+                .Where(p => p.PedidoId == id)
+                .ToListAsync();
 
-            if (pedido.Adelanto < 0)
-            {
-                ModelState.AddModelError(nameof(pedido.Adelanto), "El adelanto no puede ser negativo.");
-            }
-            else if (totalActual > 0 && pedido.Adelanto > totalActual)
-            {
-                ModelState.AddModelError(nameof(pedido.Adelanto), "El adelanto no puede exceder el total del pedido.");
-            }
+            _cotizacionService.RecalcularTotalesPedido(existente, pagos);
+
+            pedido.Total = existente.Total;
+            pedido.Adelanto = existente.Adelanto;
+
+            ModelState.Remove(nameof(Pedido.Total));
+            ModelState.Remove(nameof(Pedido.Adelanto));
 
             if (!EstadosValidos.Contains(pedido.Estado))
             {
-                ModelState.AddModelError(nameof(pedido.Estado), "Estado de pedido no válido.");
+                ModelState.AddModelError(
+                    nameof(pedido.Estado),
+                    "Estado de pedido no válido.");
+            }
+            else if (!EsTransicionValida(existente.Estado, pedido.Estado))
+            {
+                ModelState.AddModelError(
+                    nameof(pedido.Estado),
+                    "La transición de estado no está permitida.");
             }
 
-            if (pedido.Estado == EstadosPedido.Confirmado && existente.Estado != EstadosPedido.Confirmado)
+            if (pedido.Estado == EstadosPedido.Confirmado ||
+                (existente.Estado == EstadosPedido.Cotizado &&
+                 pedido.Estado == EstadosPedido.EnProduccion))
             {
                 var errorConfirmacion = await ValidarConfirmacionPedidoAsync(existente);
+
                 if (errorConfirmacion != null)
                 {
-                    ModelState.AddModelError(nameof(pedido.Estado), errorConfirmacion);
+                    ModelState.AddModelError(
+                        nameof(pedido.Estado),
+                        errorConfirmacion);
                 }
             }
 
             if (!ModelState.IsValid)
             {
                 await CargarCombosPedidoAsync(pedido.ClienteId, pedido.Estado);
+
                 return View(pedido);
             }
 
             existente.ClienteId = pedido.ClienteId;
             existente.FechaEntrega = pedido.FechaEntrega;
             existente.Estado = pedido.Estado;
-            existente.Adelanto = pedido.Adelanto;
-            existente.Observaciones = string.IsNullOrWhiteSpace(pedido.Observaciones) ? null : pedido.Observaciones.Trim();
+
+            existente.Observaciones = string.IsNullOrWhiteSpace(pedido.Observaciones)
+                ? null
+                : pedido.Observaciones.Trim();
 
             await _context.SaveChangesAsync();
-            await RecalcularTotalPedidoAsync(existente.Id);
+
+            await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id = existente.Id });
         }
@@ -371,6 +514,10 @@ namespace ConfeccionesYarely.Controllers
         [Authorize(Roles = "Administrador,RecepcionVentas")]
         public async Task<IActionResult> Cotizar(int id, int diasVigencia = 7)
         {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var pedido = await _context.Pedidos
                 .Include(p => p.Detalles)
                 .FirstOrDefaultAsync(p => p.Id == id);
@@ -383,6 +530,7 @@ namespace ConfeccionesYarely.Controllers
             if (EstadosBloqueadosEdicion.Contains(pedido.Estado))
             {
                 TempData["ErrorEstado"] = $"No se puede volver a cotizar un pedido en estado '{pedido.Estado}'.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
@@ -396,12 +544,14 @@ namespace ConfeccionesYarely.Controllers
             if (pedido.Detalles.Count == 0 || pedido.Total <= 0)
             {
                 TempData["ErrorEstado"] = "Agregue al menos un ítem con monto mayor a cero antes de generar la cotización.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
             if (!EsTransicionValida(pedido.Estado, EstadosPedido.Cotizado))
             {
                 TempData["ErrorEstado"] = $"No se puede cotizar un pedido en estado '{pedido.Estado}'.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
@@ -413,6 +563,8 @@ namespace ConfeccionesYarely.Controllers
             pedido.MotivoRechazoCotizacion = null;
 
             await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -421,21 +573,30 @@ namespace ConfeccionesYarely.Controllers
         [Authorize(Roles = "Administrador,RecepcionVentas")]
         public async Task<IActionResult> AceptarCotizacion(int id)
         {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var pedido = await _context.Pedidos.FindAsync(id);
+
             if (pedido == null)
             {
                 return NotFound();
             }
 
-            if (pedido.Estado != EstadosPedido.Cotizado || !pedido.FechaCotizacion.HasValue)
+            if (pedido.Estado != EstadosPedido.Cotizado ||
+                !pedido.FechaCotizacion.HasValue)
             {
                 TempData["ErrorEstado"] = "Solo se puede aceptar una cotización vigente en estado 'Cotizado'.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            if (pedido.FechaVencimientoCotizacion.HasValue && pedido.FechaVencimientoCotizacion.Value.Date < DateTime.Today)
+            if (pedido.FechaVencimientoCotizacion.HasValue &&
+                pedido.FechaVencimientoCotizacion.Value.Date < DateTime.Today)
             {
                 TempData["ErrorEstado"] = "La cotización está vencida. Genere una nueva cotización.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
@@ -444,6 +605,8 @@ namespace ConfeccionesYarely.Controllers
             pedido.MotivoRechazoCotizacion = null;
 
             await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -452,24 +615,37 @@ namespace ConfeccionesYarely.Controllers
         [Authorize(Roles = "Administrador,RecepcionVentas")]
         public async Task<IActionResult> RechazarCotizacion(int id, string? motivo)
         {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var pedido = await _context.Pedidos.FindAsync(id);
+
             if (pedido == null)
             {
                 return NotFound();
             }
 
-            if (pedido.Estado != EstadosPedido.Cotizado || !pedido.FechaCotizacion.HasValue)
+            if (pedido.Estado != EstadosPedido.Cotizado ||
+                !pedido.FechaCotizacion.HasValue)
             {
                 TempData["ErrorEstado"] = "Solo se puede rechazar una cotización en estado 'Cotizado'.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
             pedido.CotizacionAceptada = false;
             pedido.FechaRespuestaCotizacion = DateTime.UtcNow;
-            pedido.MotivoRechazoCotizacion = string.IsNullOrWhiteSpace(motivo) ? "Rechazada por el cliente" : motivo.Trim();
+
+            pedido.MotivoRechazoCotizacion = string.IsNullOrWhiteSpace(motivo)
+                ? "Rechazada por el cliente"
+                : motivo.Trim();
+
             pedido.Estado = EstadosPedido.Cancelado;
 
             await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -478,6 +654,10 @@ namespace ConfeccionesYarely.Controllers
         [Authorize(Roles = "Administrador,RecepcionVentas")]
         public async Task<IActionResult> ConfirmarPedido(int id)
         {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var pedido = await _context.Pedidos
                 .Include(p => p.Detalles)
                 .FirstOrDefaultAsync(p => p.Id == id);
@@ -490,18 +670,23 @@ namespace ConfeccionesYarely.Controllers
             if (!EsTransicionValida(pedido.Estado, EstadosPedido.Confirmado))
             {
                 TempData["ErrorEstado"] = $"No se puede confirmar un pedido en estado '{pedido.Estado}'.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
             var error = await ValidarConfirmacionPedidoAsync(pedido);
+
             if (error != null)
             {
                 TempData["ErrorEstado"] = error;
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
             pedido.Estado = EstadosPedido.Confirmado;
+
             await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id });
         }
@@ -511,7 +696,12 @@ namespace ConfeccionesYarely.Controllers
         [Authorize(Roles = "Administrador,RecepcionVentas")]
         public async Task<IActionResult> AgregarDetalle(DetallePedido detalle)
         {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var pedido = await _context.Pedidos.FindAsync(detalle.PedidoId);
+
             if (pedido == null)
             {
                 return NotFound();
@@ -520,32 +710,43 @@ namespace ConfeccionesYarely.Controllers
             if (EstadosBloqueadosEdicion.Contains(pedido.Estado))
             {
                 TempData["ErrorDetalle"] = $"No se pueden agregar ítems cuando el pedido está en estado '{pedido.Estado}'.";
+
                 return RedirectToAction(nameof(Details), new { id = detalle.PedidoId });
             }
 
             if (detalle.Cantidad <= 0)
             {
                 TempData["ErrorDetalle"] = "La cantidad debe ser mayor que cero.";
+
                 return RedirectToAction(nameof(Details), new { id = detalle.PedidoId });
             }
 
             if (detalle.PrecioUnitario <= 0)
             {
-                var prenda = await _context.Prendas.AsNoTracking().FirstOrDefaultAsync(p => p.Id == detalle.PrendaId);
+                var prenda = await _context.Prendas
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.Id == detalle.PrendaId);
+
                 detalle.PrecioUnitario = prenda?.PrecioBase ?? 0;
             }
 
             if (detalle.PrecioUnitario <= 0)
             {
                 TempData["ErrorDetalle"] = "El precio unitario debe ser mayor que cero.";
+
                 return RedirectToAction(nameof(Details), new { id = detalle.PedidoId });
             }
 
             detalle.Subtotal = _cotizacionService.CalcularSubtotalDetalle(detalle);
+
             _context.DetallesPedido.Add(detalle);
+
             await _context.SaveChangesAsync();
 
             await RecalcularTotalPedidoAsync(detalle.PedidoId);
+
+            await transaccion.CommitAsync();
+
             return RedirectToAction(nameof(Details), new { id = detalle.PedidoId });
         }
 
@@ -554,7 +755,14 @@ namespace ConfeccionesYarely.Controllers
         [Authorize(Roles = "Administrador,RecepcionVentas")]
         public async Task<IActionResult> EliminarDetalle(int id, int pedidoId)
         {
-            var pedido = await _context.Pedidos.FindAsync(pedidoId);
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            var pedido = await _context.Pedidos
+                .Include(p => p.Detalles)
+                .FirstOrDefaultAsync(p => p.Id == pedidoId);
+
             if (pedido == null)
             {
                 return NotFound();
@@ -562,17 +770,50 @@ namespace ConfeccionesYarely.Controllers
 
             if (EstadosBloqueadosEdicion.Contains(pedido.Estado))
             {
-                TempData["ErrorDetalle"] = $"No se pueden quitar ítems cuando el pedido está en estado '{pedido.Estado}'.";
+                TempData["ErrorDetalle"] =
+                    $"No se pueden quitar ítems cuando el pedido está en estado '{pedido.Estado}'.";
+
                 return RedirectToAction(nameof(Details), new { id = pedidoId });
             }
 
-            var detalle = await _context.DetallesPedido.FirstOrDefaultAsync(d => d.Id == id && d.PedidoId == pedidoId);
-            if (detalle != null)
+            var detalle = pedido.Detalles
+                .FirstOrDefault(d => d.Id == id);
+
+            if (detalle == null)
             {
-                _context.DetallesPedido.Remove(detalle);
-                await _context.SaveChangesAsync();
-                await RecalcularTotalPedidoAsync(pedidoId);
+                TempData["ErrorDetalle"] = "El detalle del pedido no existe.";
+
+                return RedirectToAction(nameof(Details), new { id = pedidoId });
             }
+
+            var pagos = await _context.Pagos
+                .AsNoTracking()
+                .Where(p => p.PedidoId == pedidoId)
+                .ToListAsync();
+
+            var totalPagado = pagos.Sum(p => p.Monto);
+
+            var nuevoTotal = pedido.Detalles
+                .Where(d => d.Id != id)
+                .Sum(d => _cotizacionService.CalcularSubtotalDetalle(d));
+
+            if (nuevoTotal < totalPagado)
+            {
+                TempData["ErrorDetalle"] =
+                    "No se puede eliminar la prenda porque el nuevo total del pedido sería inferior al importe pagado.";
+
+                return RedirectToAction(nameof(Details), new { id = pedidoId });
+            }
+
+            pedido.Detalles.Remove(detalle);
+
+            _context.DetallesPedido.Remove(detalle);
+
+            _cotizacionService.RecalcularTotalesPedido(pedido, pagos);
+
+            await _context.SaveChangesAsync();
+
+            await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id = pedidoId });
         }
@@ -582,6 +823,17 @@ namespace ConfeccionesYarely.Controllers
         [Authorize(Roles = "Administrador,RecepcionVentas,Produccion")]
         public async Task<IActionResult> CambiarEstado(int id, string nuevoEstado)
         {
+            if (nuevoEstado == EstadosPedido.Entregado &&
+                !User.IsInRole("Administrador") &&
+                !User.IsInRole("RecepcionVentas"))
+            {
+                return Forbid();
+            }
+
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var pedido = await _context.Pedidos
                 .Include(p => p.Detalles)
                 .FirstOrDefaultAsync(p => p.Id == id);
@@ -593,29 +845,55 @@ namespace ConfeccionesYarely.Controllers
 
             if (!EstadosValidos.Contains(nuevoEstado))
             {
-                TempData["ErrorEstado"] = "El estado seleccionado no es válido.";
+                TempData["ErrorEstado"] =
+                    "El estado seleccionado no es válido.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
             if (!EsTransicionValida(pedido.Estado, nuevoEstado))
             {
-                TempData["ErrorEstado"] = $"No se puede cambiar de '{pedido.Estado}' a '{nuevoEstado}'.";
+                TempData["ErrorEstado"] =
+                    $"No se puede cambiar de '{pedido.Estado}' a '{nuevoEstado}'.";
+
                 return RedirectToAction(nameof(Details), new { id });
             }
 
             if (nuevoEstado == EstadosPedido.Confirmado ||
-                (pedido.Estado == EstadosPedido.Cotizado && nuevoEstado == EstadosPedido.EnProduccion))
+                (pedido.Estado == EstadosPedido.Cotizado &&
+                 nuevoEstado == EstadosPedido.EnProduccion))
             {
                 var error = await ValidarConfirmacionPedidoAsync(pedido);
+
                 if (error != null)
                 {
                     TempData["ErrorEstado"] = error;
+
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+            }
+
+            if (pedido.Estado == nuevoEstado)
+            {
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            if (nuevoEstado == EstadosPedido.Entregado)
+            {
+                var errorCierre = await ValidarCierrePedidoAsync(pedido);
+
+                if (errorCierre != null)
+                {
+                    TempData["ErrorEstado"] = errorCierre;
+
                     return RedirectToAction(nameof(Details), new { id });
                 }
             }
 
             pedido.Estado = nuevoEstado;
+
             await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Details), new { id });
         }
@@ -647,16 +925,66 @@ namespace ConfeccionesYarely.Controllers
         [Authorize(Roles = "Administrador,RecepcionVentas")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var pedido = await _context.Pedidos
                 .Include(p => p.Detalles)
                 .FirstOrDefaultAsync(p => p.Id == id);
 
-            if (pedido != null)
+            if (pedido == null)
             {
-                _context.DetallesPedido.RemoveRange(pedido.Detalles);
-                _context.Pedidos.Remove(pedido);
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
+
+            var tienePagos = await _context.Pagos
+                .AnyAsync(p => p.PedidoId == id);
+
+            if (tienePagos)
+            {
+                TempData["ErrorPago"] =
+                    "No se puede eliminar el pedido porque tiene pagos registrados.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            if (EstadosBloqueadosEdicion.Contains(pedido.Estado))
+            {
+                TempData["ErrorEstado"] =
+                    $"No se puede eliminar un pedido en estado '{pedido.Estado}'.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var tieneOrdenProduccion = await _context.OrdenesProduccion
+                .AnyAsync(o => o.PedidoId == id);
+
+            if (tieneOrdenProduccion)
+            {
+                TempData["ErrorEstado"] =
+                    "No se puede eliminar el pedido porque tiene una orden de producción asociada.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var tieneEntregas = await _context.Entregas
+                .AnyAsync(e => e.PedidoId == id);
+
+            if (tieneEntregas)
+            {
+                TempData["ErrorEstado"] =
+                    "No se puede eliminar el pedido porque tiene entregas registradas.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            _context.DetallesPedido.RemoveRange(pedido.Detalles);
+            _context.Pedidos.Remove(pedido);
+
+            await _context.SaveChangesAsync();
+
+            await transaccion.CommitAsync();
 
             return RedirectToAction(nameof(Index));
         }

@@ -11,7 +11,10 @@ namespace ConfeccionesYarely.Services
                 return 0m;
             }
 
-            return Math.Round(detalle.Cantidad * detalle.PrecioUnitario, 2, MidpointRounding.AwayFromZero);
+            return Math.Round(
+                detalle.Cantidad * detalle.PrecioUnitario,
+                2,
+                MidpointRounding.AwayFromZero);
         }
 
         public void RecalcularTotalesPedido(Pedido pedido, IEnumerable<Pago>? pagos = null)
@@ -32,24 +35,33 @@ namespace ConfeccionesYarely.Services
                 }
             }
 
-            pedido.Total = Math.Round(sumaDetalles, 2, MidpointRounding.AwayFromZero);
+            pedido.Total = Math.Round(
+                sumaDetalles,
+                2,
+                MidpointRounding.AwayFromZero);
 
             if (pagos != null)
             {
-                decimal totalPagado = Math.Round(pagos.Sum(p => p.Monto), 2, MidpointRounding.AwayFromZero);
-                pedido.Adelanto = totalPagado > pedido.Total ? pedido.Total : totalPagado;
-            }
-            else if (pedido.Adelanto > pedido.Total)
-            {
-                pedido.Adelanto = pedido.Total;
+                pedido.Adelanto = Math.Round(
+                    pagos.Sum(p => p.Monto),
+                    2,
+                    MidpointRounding.AwayFromZero);
             }
         }
 
         public decimal CalcularSaldoPendiente(decimal total, IEnumerable<Pago>? pagos = null)
         {
-            decimal totalPagado = pagos?.Sum(p => p.Monto) ?? 0m;
-            decimal saldo = total - totalPagado;
-            return saldo > 0m ? Math.Round(saldo, 2, MidpointRounding.AwayFromZero) : 0m;
+            decimal totalPagado = Math.Round(
+                pagos?.Sum(p => p.Monto) ?? 0m,
+                2,
+                MidpointRounding.AwayFromZero);
+
+            decimal saldo = Math.Round(
+                total - totalPagado,
+                2,
+                MidpointRounding.AwayFromZero);
+
+            return Math.Max(0m, saldo);
         }
     }
 }
