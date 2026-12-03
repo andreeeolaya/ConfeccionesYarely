@@ -1,44 +1,256 @@
 ﻿@model IEnumerable<ConfeccionesYarely.Models.OrdenProduccion>
 
 @{
-    ViewData["Title"] = "Produccion";
+    ViewData["Title"] = "Producción";
+
+    var ordenes = Model.ToList();
+
+    var cantidad = ordenes.Count == 1
+        ? "1 registro"
+        : $"{ordenes.Count} registros";
+
+    string ClaseEstado(string? estado)
+    {
+        return estado?.Trim().ToLowerInvariant() switch
+        {
+            "pendiente" => "y-status-neutral",
+            "en proceso" => "y-status-primary",
+            "en producción" => "y-status-primary",
+            "en progreso" => "y-status-primary",
+            "control de calidad" => "y-status-warning",
+            "finalizada" => "y-status-success",
+            "finalizado" => "y-status-success",
+            "cancelada" => "y-status-danger",
+            "cancelado" => "y-status-danger",
+            _ => "y-status-neutral"
+        };
+    }
 }
 
-<h1>Órdenes de producción</h1>
+<div class="y-list-page">
 
-<a asp-action="Crear" class="btn btn-primary">
-    Nueva orden
-</a>
+    <!-- ENCABEZADO -->
 
-<table class="table table-striped mt-3">
-    <thead>
-        <tr>
-            <th>Orden</th>
-            <th>Pedido</th>
-            <th>Responsable</th>
-            <th>Estado</th>
-            <th>Fecha</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
+    <div class="y-page-header">
 
-    <tbody>
-    @foreach (var o in Model)
-    {
-        <tr>
-            <td>@o.Id</td>
-            <td>@o.PedidoId</td>
-            <td>@o.Responsable?.NombreCompleto</td>
-            <td>@o.Estado</td>
-            <td>@o.FechaCreacion.ToString("dd/MM/yyyy")</td>
-            <td>
-                <a asp-action="Detalle"
-                   asp-route-id="@o.Id"
-                   class="btn btn-info btn-sm">
-                    Detalle
-                </a>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+        <div>
+
+            <div class="y-eyebrow">Operaciones</div>
+
+            <h1 class="y-page-title">
+                Órdenes de producción
+            </h1>
+
+            <p class="y-page-description">
+                Consulta y administra las órdenes de producción
+                vinculadas a los pedidos.
+            </p>
+
+        </div>
+
+        <div class="y-page-actions">
+
+            <a asp-action="Crear"
+               class="btn btn-primary">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M12 5v14M5 12h14" />
+
+                </svg>
+
+                Nueva orden
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- LISTADO -->
+
+    <section class="y-table-card">
+
+        <div class="y-table-heading">
+
+            <h2>Listado de órdenes de producción</h2>
+
+            <span class="y-record-count">
+                @cantidad
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle y-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Orden</th>
+                        <th>Pedido</th>
+                        <th>Responsable</th>
+                        <th>Estado</th>
+                        <th>Fecha de creación</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!ordenes.Any())
+                    {
+                        <tr>
+
+                            <td colspan="6">
+
+                                <div class="y-empty-state">
+
+                                    <div class="y-empty-icon">
+
+                                        <svg viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <use href="#icon-factory"></use>
+
+                                        </svg>
+
+                                    </div>
+
+                                    <strong>
+                                        No hay órdenes de producción
+                                    </strong>
+
+                                    <p>
+                                        Las órdenes registradas aparecerán
+                                        en este listado.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var o in ordenes)
+                        {
+                            <tr>
+
+                                <td>
+                                    <span class="y-table-id">
+                                        #@o.Id
+                                    </span>
+                                </td>
+
+                                <td class="y-table-primary">
+
+                                    Pedido #@o.PedidoId
+
+                                </td>
+
+                                <td>
+
+                                    @if (o.Responsable != null)
+                                    {
+                                        <div class="y-person">
+
+                                            <div class="y-person-avatar">
+
+                                                <svg viewBox="0 0 24 24"
+                                                     aria-hidden="true">
+
+                                                    <circle cx="12"
+                                                            cy="8"
+                                                            r="4" />
+
+                                                    <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+
+                                                </svg>
+
+                                            </div>
+
+                                            <span>
+                                                @o.Responsable.NombreCompleto
+                                            </span>
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="y-status y-status-warning">
+                                            Sin asignar
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <span class="y-status @ClaseEstado(o.Estado)">
+
+                                        @o.Estado
+
+                                    </span>
+
+                                </td>
+
+                                <td class="y-table-date y-table-secondary">
+
+                                    @o.FechaCreacion.ToString("dd/MM/yyyy")
+
+                                </td>
+
+                                <td>
+
+                                    <div class="y-table-actions">
+
+                                        <a asp-action="Detalle"
+                                           asp-route-id="@o.Id"
+                                           class="y-table-action">
+
+                                            <svg class="y-action-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+
+                                                <circle cx="12"
+                                                        cy="12"
+                                                        r="3" />
+
+                                            </svg>
+
+                                            Detalle
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="y-table-footer">
+
+            Mostrando @cantidad.
+
+        </div>
+
+    </section>
+
+</div>

@@ -4,25 +4,176 @@
     ViewData["Title"] = "Eliminar cliente";
 }
 
-<div class="container py-4">
-    <h2 class="mb-3">Eliminar cliente</h2>
-    <p class="text-danger">¿Seguro que deseas eliminar este cliente?</p>
+<div class="y-form-page y-confirm-page">
 
-    <dl class="row">
-        <dt class="col-sm-3">Tipo</dt>
-        <dd class="col-sm-9">@Model.Tipo</dd>
+    <!-- ENCABEZADO -->
 
-        <dt class="col-sm-3">Nombre</dt>
-        <dd class="col-sm-9">@Model.Nombre</dd>
+    <div class="y-page-header">
 
-        <dt class="col-sm-3">Documento</dt>
-        <dd class="col-sm-9">@Model.Documento</dd>
-    </dl>
+        <div>
+
+            <div class="y-eyebrow">
+                Gestión comercial / Clientes
+            </div>
+
+            <h1 class="y-page-title">
+                Eliminar cliente
+            </h1>
+
+            <p class="y-page-description">
+                Revisa la información antes de confirmar
+                esta operación.
+            </p>
+
+        </div>
+
+        <div class="y-page-actions">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary y-form-back">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M19 12H5m7-7-7 7 7 7" />
+
+                </svg>
+
+                Volver
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONFIRMACIÓN -->
 
     <form asp-action="Delete" method="post">
+
         @Html.AntiForgeryToken()
+
         <input type="hidden" asp-for="Id" />
-        <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+
+        <section class="y-form-card">
+
+            <div class="y-form-card-header">
+
+                <div class="y-form-card-icon y-form-card-icon-danger">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M3 6h18M8 6V3h8v3
+                        M5 6l1 15h12l1-15
+                        M10 10v7M14 10v7" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2>Confirmación de eliminación</h2>
+
+                    <p>Información del cliente seleccionado.</p>
+
+                </div>
+
+            </div>
+
+
+            <div class="y-form-body">
+
+                <div class="y-confirm-warning"
+                     role="alert">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M12 3 2 21h20L12 3Z" />
+                        <path d="M12 9v5M12 17h.01" />
+
+                    </svg>
+
+                    <div>
+
+                        <strong>
+                            Confirmar operación
+                        </strong>
+
+                        <p>
+                            ¿Seguro que deseas eliminar este cliente?
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <dl class="y-confirm-details">
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Tipo</dt>
+
+                        <dd>@Model.Tipo</dd>
+
+                    </div>
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Nombre</dt>
+
+                        <dd>@Model.Nombre</dd>
+
+                    </div>
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Documento</dt>
+
+                        <dd>@Model.Documento</dd>
+
+                    </div>
+
+                </dl>
+
+            </div>
+
+
+            <div class="y-form-footer">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger">
+
+                    <svg class="y-action-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M3 6h18M8 6V3h8v3
+                        M5 6l1 15h12l1-15
+                        M10 10v7M14 10v7" />
+
+                    </svg>
+
+                    Confirmar eliminación
+
+                </button>
+
+            </div>
+
+        </section>
+
     </form>
+
 </div>

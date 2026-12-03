@@ -1,64 +1,86 @@
 ﻿@model ConfeccionesYarely.Models.AvanceProduccion
 
 @{
-    ViewData["Title"] = "Registrar Avance";
+    ViewData["Title"] = "Registrar avance de producción";
 }
 
-<div class="container mt-4">
-    <h2>Registrar Avance de Producción</h2>
-
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form asp-action="Avance" method="post">
-                <input type="hidden" asp-for="Id" />
-                <input type="hidden" asp-for="OrdenProduccionId" />
-
-                <div class="mb-3">
-                    <label asp-for="EtapaProduccionId" class="form-label">Etapa de producción</label>
-                    <select asp-for="EtapaProduccionId" class="form-select" asp-items="ViewBag.Etapas">
-                        <option value="">Seleccione una etapa</option>
-                    </select>
-                    <span asp-validation-for="EtapaProduccionId" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="OperarioId" class="form-label">Operario responsable</label>
-                    <select asp-for="OperarioId" class="form-select" asp-items="ViewBag.Operarios">
-                        <option value="">Seleccione un operario</option>
-                    </select>
-                    <span asp-validation-for="OperarioId" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Porcentaje" class="form-label">Porcentaje de avance</label>
-                    <input asp-for="Porcentaje" type="number" min="0" max="100" class="form-control" />
-                    <span asp-validation-for="Porcentaje" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Estado" class="form-label">Estado</label>
-                    <select asp-for="Estado" class="form-select">
-                        <option value="">Seleccione un estado</option>
-                        <option value="Pendiente">Pendiente</option>
-                        <option value="En proceso">En proceso</option>
-                        <option value="Completada">Completada</option>
-                    </select>
-                    <span asp-validation-for="Estado" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Observaciones" class="form-label">Observaciones</label>
-                    <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
-                    <span asp-validation-for="Observaciones" class="text-danger"></span>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Guardar avance</button>
-                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-            </form>
+<div class="y-form-page">
+    <div class="y-page-header">
+        <div>
+            <div class="y-eyebrow">Operaciones / Producción</div>
+            <h1 class="y-page-title">Registrar avance de producción</h1>
+            <p class="y-page-description">Actualiza el progreso de la etapa de producción.</p>
+        </div>
+        <div class="y-page-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary y-form-back">
+                <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg>
+                Volver
+            </a>
         </div>
     </div>
+    <form asp-action="Avance" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="OrdenProduccionId" />
+        <section class="y-form-card">
+            <div class="y-form-card-header">
+                <div class="y-form-card-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5" /></svg>
+                </div>
+                <div>
+                    <h2>Información del avance</h2>
+                    <p>Actualiza el progreso de la etapa de producción.</p>
+                </div>
+            </div>
+            <div class="y-form-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="EtapaProduccionId" class="form-label">Etapa de producción</label>
+                        <select asp-for="EtapaProduccionId" class="form-select" asp-items="ViewBag.Etapas">
+                            <option value="">Seleccione una etapa</option>
+                        </select>
+                        <span asp-validation-for="EtapaProduccionId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="OperarioId" class="form-label">Operario responsable</label>
+                        <select asp-for="OperarioId" class="form-select" asp-items="ViewBag.Operarios">
+                            <option value="">Seleccione un operario</option>
+                        </select>
+                        <span asp-validation-for="OperarioId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Porcentaje" class="form-label">Porcentaje de avance</label>
+                        <input asp-for="Porcentaje" type="number" min="0" max="100" class="form-control" />
+                        <span asp-validation-for="Porcentaje" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Estado" class="form-label">Estado</label>
+                        <select asp-for="Estado" class="form-select">
+                            <option value="">Seleccione un estado</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En proceso">En proceso</option>
+                            <option value="Completada">Completada</option>
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Observaciones" class="form-label">Observaciones</label>
+                        <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Observaciones" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="y-form-footer">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z" /><path d="M7 3v7h10V3M7 21v-7h10v7" /></svg>
+                    Guardar avance
+                </button>
+            </div>
+        </section>
+    </form>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }

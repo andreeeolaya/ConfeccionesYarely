@@ -1,8 +1,448 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Inicio";
+
+    var autenticado = User.Identity?.IsAuthenticated == true;
+
+    var esAdministrador = User.IsInRole("Administrador");
+    var esRecepcion = User.IsInRole("RecepcionVentas");
+    var esProduccion = User.IsInRole("Produccion");
+    var esOperario = User.IsInRole("Operario");
+
+    var nombreUsuario = User.FindFirst(ClaimTypes.GivenName)?.Value
+        ?? User.Identity?.Name
+        ?? "Usuario";
+
+    var nombreRol = esAdministrador ? "Administrador"
+        : esRecepcion ? "Recepción y ventas"
+        : esProduccion ? "Producción"
+        : esOperario ? "Operario"
+        : "Usuario";
+
+    var modulos = new List<(
+        string Titulo,
+        string Descripcion,
+        string Controlador,
+        string Accion,
+        string Icono
+    )>();
+
+    if (esAdministrador || esRecepcion)
+    {
+        modulos.Add((
+            "Clientes",
+            "Administra la información de tus clientes.",
+            "Clientes",
+            "Index",
+            "icon-users"
+        ));
+    }
+
+    if (esAdministrador || esRecepcion || esProduccion)
+    {
+        modulos.Add((
+            "Pedidos",
+            "Consulta pedidos, cotizaciones y entregas.",
+            "Pedidos",
+            "Index",
+            "icon-orders"
+        ));
+    }
+
+    if (esAdministrador || esProduccion)
+    {
+        modulos.Add((
+            "Producción",
+            "Consulta las órdenes y etapas de producción.",
+            "Produccion",
+            "Index",
+            "icon-factory"
+        ));
+    }
+
+    if (esAdministrador || esProduccion || esOperario)
+    {
+        modulos.Add((
+            "Tareas",
+            "Consulta las actividades y avances de trabajo.",
+            "Produccion",
+            "Tareas",
+            "icon-tasks"
+        ));
+    }
+
+    if (esAdministrador || esProduccion)
+    {
+        modulos.Add((
+            "Inventario",
+            "Consulta las existencias y movimientos de materiales.",
+            "Inventario",
+            "Index",
+            "icon-box"
+        ));
+
+        modulos.Add((
+            "Compras",
+            "Consulta las compras y el abastecimiento.",
+            "Compras",
+            "Index",
+            "icon-box"
+        ));
+    }
+
+    if (esAdministrador || esRecepcion)
+    {
+        modulos.Add((
+            "Reportes",
+            "Consulta los indicadores de gestión comercial.",
+            "Reportes",
+            "Pedidos",
+            "icon-chart"
+        ));
+    }
+    else if (esProduccion)
+    {
+        modulos.Add((
+            "Reportes",
+            "Consulta los indicadores de producción.",
+            "Reportes",
+            "Produccion",
+            "icon-chart"
+        ));
+    }
+
+    if (esAdministrador)
+    {
+        modulos.Add((
+            "Usuarios",
+            "Administra las cuentas de acceso al sistema.",
+            "Usuarios",
+            "Index",
+            "icon-users"
+        ));
+
+        modulos.Add((
+            "Bitácora",
+            "Consulta el historial de operaciones del sistema.",
+            "Bitacora",
+            "Index",
+            "icon-shield"
+        ));
+    }
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="y-dashboard">
+
+    <!-- ENCABEZADO -->
+
+    <div class="y-dashboard-heading">
+
+        <div>
+            <div class="y-eyebrow">
+                Panel general
+            </div>
+
+            @if (autenticado)
+            {
+                <h1 class="y-dashboard-title">
+                    Bienvenido, @nombreUsuario
+                </h1>
+
+                <p class="y-dashboard-description">
+                    Gestiona tus operaciones de confección
+                    desde un solo lugar.
+                </p>
+            }
+            else
+            {
+                <h1 class="y-dashboard-title">
+                    Bienvenido a Yarely
+                </h1>
+
+                <p class="y-dashboard-description">
+                    Sistema de gestión de confecciones textiles.
+                </p>
+            }
+        </div>
+
+        @if (autenticado)
+        {
+            <div class="y-dashboard-role">
+
+                <svg class="y-dashboard-small-icon"
+                     aria-hidden="true">
+                    <use href="#icon-shield"></use>
+                </svg>
+
+                <span>@nombreRol</span>
+
+            </div>
+        }
+
+    </div>
+
+
+    <!-- PRESENTACIÓN PRINCIPAL -->
+
+    <section class="y-dashboard-hero">
+
+        <div class="y-hero-content">
+
+            <div class="y-hero-eyebrow">
+                Confecciones Yarely
+            </div>
+
+            <h2>
+                Organiza, produce y crece.
+            </h2>
+
+            <p>
+                Gestiona tus procesos comerciales y operativos
+                mediante una plataforma centralizada,
+                diseñada para la industria de confecciones.
+            </p>
+
+            @if (!autenticado)
+            {
+                <a class="y-hero-button"
+                   asp-controller="Acceso"
+                   asp-action="Login">
+
+                    Iniciar sesión
+
+                    <span aria-hidden="true">→</span>
+
+                </a>
+            }
+            else if (esAdministrador || esRecepcion || esProduccion)
+            {
+                <a class="y-hero-button"
+                   asp-controller="Pedidos"
+                   asp-action="Index">
+
+                    Consultar pedidos
+
+                    <span aria-hidden="true">→</span>
+
+                </a>
+            }
+            else if (esOperario)
+            {
+                <a class="y-hero-button"
+                   asp-controller="Produccion"
+                   asp-action="Tareas">
+
+                    Consultar mis tareas
+
+                    <span aria-hidden="true">→</span>
+
+                </a>
+            }
+
+        </div>
+
+
+        <!-- ILUSTRACIÓN TEXTIL SVG -->
+
+        <div class="y-hero-art" aria-hidden="true">
+
+            <svg viewBox="0 0 360 240"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <g fill="none"
+                   stroke="currentColor"
+                   stroke-linecap="round"
+                   stroke-linejoin="round">
+
+                    <circle cx="190"
+                            cy="120"
+                            r="100"
+                            opacity=".10"
+                            stroke-width="1" />
+
+                    <circle cx="190"
+                            cy="120"
+                            r="115"
+                            opacity=".08"
+                            stroke-width="1" />
+
+                    <g stroke-width="2.2"
+                       opacity=".75">
+
+                        <path d="M155 35
+                        L105 60
+                        L80 110
+                        L120 132
+                        L143 106
+                        L143 207
+                        L246 207
+                        L246 106
+                        L269 132
+                        L309 110
+                        L284 60
+                        L234 35
+                        Q195 75 155 35 Z" />
+
+                        <path d="M155 35
+                        Q195 91 234 35" />
+
+                        <path d="M151 198
+                        H238"
+                              stroke-dasharray="4 5" />
+
+                        <path d="M91 112
+                        L124 127"
+                              stroke-dasharray="3 5" />
+
+                        <path d="M266 127
+                        L298 112"
+                              stroke-dasharray="3 5" />
+
+                        <path d="M207 93
+                        H233
+                        V123
+                        L220 130
+                        L207 123 Z" />
+
+                        <path d="M212 99
+                        H228
+                        V119"
+                              stroke-dasharray="3 4" />
+
+                    </g>
+
+                    <!-- Detalles decorativos -->
+
+                    <g opacity=".4" stroke-width="1.5">
+
+                        <circle cx="65" cy="175" r="8" />
+                        <circle cx="65" cy="201" r="8" />
+
+                        <path d="M71 181 L100 211
+                        M71 195 L100 165" />
+
+                        <path d="M303 31 V49
+                        M294 40 H312" />
+
+                        <path d="M72 37 V53
+                        M64 45 H80" />
+
+                        <circle cx="319" cy="184" r="3" />
+
+                    </g>
+
+                </g>
+
+            </svg>
+
+        </div>
+
+    </section>
+
+
+    @if (autenticado && modulos.Count > 0)
+    {
+        <!-- ACCESOS RÁPIDOS -->
+
+        <section class="y-dashboard-section">
+
+            <div class="y-section-heading">
+
+                <div>
+                    <h2>Accesos rápidos</h2>
+
+                    <p>
+                        Accede a los módulos principales
+                        de tu área de trabajo.
+                    </p>
+                </div>
+
+                <span class="y-module-count">
+                    @modulos.Count módulos
+                </span>
+
+            </div>
+
+            <div class="y-dashboard-grid">
+
+                @foreach (var modulo in modulos)
+                {
+                    <a class="y-module-card"
+                       asp-controller="@modulo.Controlador"
+                       asp-action="@modulo.Accion">
+
+                        <div class="y-module-icon">
+
+                            <svg aria-hidden="true"
+                                 viewBox="0 0 24 24">
+
+                                <use href="@($"#{modulo.Icono}")"></use>
+
+                            </svg>
+
+                        </div>
+
+                        <div class="y-module-content">
+
+                            <h3>@modulo.Titulo</h3>
+
+                            <p>@modulo.Descripcion</p>
+
+                        </div>
+
+                        <div class="y-module-footer">
+
+                            <span>Ir al módulo</span>
+
+                            <svg viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+
+                            </svg>
+
+                        </div>
+
+                    </a>
+                }
+
+            </div>
+
+        </section>
+
+
+        <!-- INFORMACIÓN DE LA PLATAFORMA -->
+
+        <div class="y-dashboard-note">
+
+            <div class="y-dashboard-note-icon">
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <use href="#icon-shield"></use>
+
+                </svg>
+
+            </div>
+
+            <div>
+                <strong>
+                    Tu espacio de trabajo
+                </strong>
+
+                <p>
+                    Los accesos rápidos se organizan según
+                    tu rol dentro de Confecciones Yarely.
+                </p>
+            </div>
+
+            <span class="y-dashboard-version">
+                MVP 1
+            </span>
+
+        </div>
+    }
+
 </div>

@@ -1,38 +1,215 @@
 ﻿@model IEnumerable<ConfeccionesYarely.Models.EtapaProduccion>
 
-<h1>Etapas de producción</h1>
+@{
+    ViewData["Title"] = "Etapas de producción";
 
-<a asp-action="Crear" class="btn btn-primary">
-    Nueva etapa
-</a>
+    var etapas = Model.ToList();
 
-<table class="table mt-3">
-    <thead>
-        <tr>
-            <th>Orden</th>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th>Activa</th>
-            <th>Editar</th>
-        </tr>
-    </thead>
+    var cantidad = etapas.Count == 1
+        ? "1 registro"
+        : $"{etapas.Count} registros";
+}
 
-    <tbody>
-    @foreach (var etapa in Model)
-    {
-        <tr>
-            <td>@etapa.Orden</td>
-            <td>@etapa.Nombre</td>
-            <td>@etapa.Descripcion</td>
-            <td>@etapa.Activa</td>
-            <td>
-                <a asp-action="Editar"
-                   asp-route-id="@etapa.Id"
-                   class="btn btn-warning btn-sm">
-                    Editar
-                </a>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+<div class="y-list-page">
+
+    <!-- ENCABEZADO -->
+
+    <div class="y-page-header">
+
+        <div>
+
+            <div class="y-eyebrow">Operaciones</div>
+
+            <h1 class="y-page-title">
+                Etapas de producción
+            </h1>
+
+            <p class="y-page-description">
+                Administra las etapas que conforman
+                el proceso de confección.
+            </p>
+
+        </div>
+
+        <div class="y-page-actions">
+
+            <a asp-action="Crear"
+               class="btn btn-primary">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M12 5v14M5 12h14" />
+
+                </svg>
+
+                Nueva etapa
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- LISTADO -->
+
+    <section class="y-table-card">
+
+        <div class="y-table-heading">
+
+            <h2>Listado de etapas</h2>
+
+            <span class="y-record-count">
+
+                @cantidad
+
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle y-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Orden</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!etapas.Any())
+                    {
+                        <tr>
+
+                            <td colspan="5">
+
+                                <div class="y-empty-state">
+
+                                    <div class="y-empty-icon">
+
+                                        <svg viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <use href="#icon-factory"></use>
+
+                                        </svg>
+
+                                    </div>
+
+                                    <strong>
+                                        No hay etapas de producción
+                                    </strong>
+
+                                    <p>
+                                        Las etapas registradas aparecerán
+                                        en este listado.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var etapa in etapas)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <span class="y-step-number">
+
+                                        @etapa.Orden
+
+                                    </span>
+
+                                </td>
+
+                                <td class="y-table-primary">
+
+                                    @etapa.Nombre
+
+                                </td>
+
+                                <td class="y-table-secondary">
+
+                                    @(etapa.Descripcion ?? "-")
+
+                                </td>
+
+                                <td>
+
+                                    @if (etapa.Activa)
+                                    {
+                                        <span class="y-status y-status-success">
+
+                                            Activa
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="y-status y-status-neutral">
+
+                                            Inactiva
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <div class="y-table-actions">
+
+                                        <a asp-action="Editar"
+                                           asp-route-id="@etapa.Id"
+                                           class="y-table-action y-table-action-edit">
+
+                                            <svg class="y-action-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="m14 5 5 5M4 20l4-1 12-12-4-4L4 15Z" />
+
+                                            </svg>
+
+                                            Editar
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="y-table-footer">
+
+            Mostrando @cantidad.
+
+        </div>
+
+    </section>
+
+</div>

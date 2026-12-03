@@ -1,58 +1,262 @@
 ﻿@model IEnumerable<ConfeccionesYarely.Models.Proveedor>
 
-<h1>Proveedores</h1>
+@{
+    ViewData["Title"] = "Proveedores";
 
-<a asp-action="Crear"
-   class="btn btn-primary">
-    Nuevo proveedor
-</a>
+    var proveedores = Model.ToList();
 
-<table class="table mt-3">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>RUC</th>
-            <th>Contacto</th>
-            <th>Teléfono</th>
-            <th>Correo</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
+    var cantidad = proveedores.Count == 1
+        ? "1 registro"
+        : $"{proveedores.Count} registros";
+}
 
-    <tbody>
-    @foreach (var p in Model)
-    {
-        <tr>
-            <td>@p.Nombre</td>
-            <td>@p.Ruc</td>
-            <td>@p.Contacto</td>
-            <td>@p.Telefono</td>
-            <td>@p.Correo</td>
-            <td>@(p.Activo ? "Activo" : "Inactivo")</td>
-            <td>
-                <a asp-action="Editar"
-                   asp-route-id="@p.Id"
-                   class="btn btn-warning btn-sm">
-                    Editar
-                </a>
+<div class="y-list-page">
 
-                @if (p.Activo)
-                {
-                    <form asp-action="Desactivar"
-                          asp-route-id="@p.Id"
-                          method="post"
-                          style="display:inline">
+    <!-- ENCABEZADO -->
 
-                        @Html.AntiForgeryToken()
+    <div class="y-page-header">
 
-                        <button class="btn btn-danger btn-sm">
-                            Desactivar
-                        </button>
-                    </form>
-                }
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+        <div>
+
+            <div class="y-eyebrow">Almacén</div>
+
+            <h1 class="y-page-title">Proveedores</h1>
+
+            <p class="y-page-description">
+                Administra la información comercial y de contacto
+                de los proveedores de materiales.
+            </p>
+
+        </div>
+
+        <div class="y-page-actions">
+
+            <a asp-action="Crear"
+               class="btn btn-primary">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M12 5v14M5 12h14" />
+
+                </svg>
+
+                Nuevo proveedor
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- LISTADO -->
+
+    <section class="y-table-card">
+
+        <div class="y-table-heading">
+
+            <h2>Listado de proveedores</h2>
+
+            <span class="y-record-count">
+
+                @cantidad
+
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle y-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Nombre</th>
+                        <th>RUC</th>
+                        <th>Contacto</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!proveedores.Any())
+                    {
+                        <tr>
+
+                            <td colspan="7">
+
+                                <div class="y-empty-state">
+
+                                    <div class="y-empty-icon">
+
+                                        <svg viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <use href="#icon-users"></use>
+
+                                        </svg>
+
+                                    </div>
+
+                                    <strong>
+                                        No hay proveedores registrados
+                                    </strong>
+
+                                    <p>
+                                        Los proveedores registrados
+                                        aparecerán en este listado.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var p in proveedores)
+                        {
+                            <tr>
+
+                                <td class="y-table-primary">
+
+                                    @p.Nombre
+
+                                </td>
+
+                                <td class="y-table-date">
+
+                                    @(string.IsNullOrWhiteSpace(p.Ruc)
+                                        ? "-"
+                                        : p.Ruc)
+
+                                </td>
+
+                                <td class="y-table-secondary">
+
+                                    @(string.IsNullOrWhiteSpace(p.Contacto)
+                                        ? "-"
+                                        : p.Contacto)
+
+                                </td>
+
+                                <td class="y-table-date">
+
+                                    @(string.IsNullOrWhiteSpace(p.Telefono)
+                                        ? "-"
+                                        : p.Telefono)
+
+                                </td>
+
+                                <td class="y-table-secondary">
+
+                                    @(string.IsNullOrWhiteSpace(p.Correo)
+                                        ? "-"
+                                        : p.Correo)
+
+                                </td>
+
+                                <td>
+
+                                    @if (p.Activo)
+                                    {
+                                        <span class="y-status y-status-success">
+
+                                            Activo
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="y-status y-status-neutral">
+
+                                            Inactivo
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <div class="y-table-actions">
+
+                                        <a asp-action="Editar"
+                                           asp-route-id="@p.Id"
+                                           class="y-table-action y-table-action-edit">
+
+                                            <svg class="y-action-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="m14 5 5 5M4 20l4-1 12-12-4-4L4 15Z" />
+
+                                            </svg>
+
+                                            Editar
+
+                                        </a>
+
+                                        @if (p.Activo)
+                                        {
+                                            <form asp-action="Desactivar"
+                                                  asp-route-id="@p.Id"
+                                                  method="post"
+                                                  class="m-0">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="y-table-action y-table-action-delete">
+
+                                                    <svg class="y-action-icon"
+                                                         viewBox="0 0 24 24"
+                                                         aria-hidden="true">
+
+                                                        <circle cx="12"
+                                                                cy="12"
+                                                                r="9" />
+
+                                                        <path d="M6 6l12 12" />
+
+                                                    </svg>
+
+                                                    Desactivar
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="y-table-footer">
+
+            Mostrando @cantidad.
+
+        </div>
+
+    </section>
+
+</div>

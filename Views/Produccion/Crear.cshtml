@@ -1,43 +1,61 @@
 ﻿@{
-    ViewData["Title"] = "Crear orden";
+    ViewData["Title"] = "Generar orden de producción";
 }
 
-<h1>Generar orden de producción</h1>
-
-<form asp-action="Crear" method="post">
-    @Html.AntiForgeryToken()
-
-    <div class="mb-3">
-        <label>Pedido</label>
-        <select name="pedidoId"
-                asp-items="ViewBag.Pedidos"
-                class="form-select"
-                required>
-            <option value="">Seleccione pedido</option>
-        </select>
+<div class="y-form-page">
+    <div class="y-page-header">
+        <div>
+            <div class="y-eyebrow">Operaciones / Producción</div>
+            <h1 class="y-page-title">Generar orden de producción</h1>
+            <p class="y-page-description">Selecciona el pedido y el responsable de producción.</p>
+        </div>
+        <div class="y-page-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary y-form-back">
+                <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg>
+                Volver
+            </a>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label>Responsable</label>
-        <select name="responsableId"
-                asp-items="ViewBag.Responsables"
-                class="form-select">
-            <option value="">Seleccione responsable</option>
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label>Observaciones</label>
-        <textarea name="observaciones"
-                  class="form-control"></textarea>
-    </div>
-
-    <button class="btn btn-success">
-        Generar orden
-    </button>
-
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Cancelar
-    </a>
-</form>
+    <form asp-action="Crear" method="post">
+        @Html.AntiForgeryToken()
+        
+        <section class="y-form-card">
+            <div class="y-form-card-header">
+                <div class="y-form-card-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5" /></svg>
+                </div>
+                <div>
+                    <h2>Información de la orden</h2>
+                    <p>Selecciona el pedido y el responsable de producción.</p>
+                </div>
+            </div>
+            <div class="y-form-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label for="pedidoId" class="form-label">Pedido</label>
+                        <select id="pedidoId" name="pedidoId" asp-items="ViewBag.Pedidos" class="form-select" required>
+                            <option value="">Seleccione pedido</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="responsableId" class="form-label">Responsable</label>
+                        <select id="responsableId" name="responsableId" asp-items="ViewBag.Responsables" class="form-select">
+                            <option value="">Seleccione responsable</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea id="observaciones" name="observaciones" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="y-form-footer">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z" /><path d="M7 3v7h10V3M7 21v-7h10v7" /></svg>
+                    Generar orden
+                </button>
+            </div>
+        </section>
+    </form>
+</div>

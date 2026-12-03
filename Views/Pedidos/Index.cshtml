@@ -2,157 +2,442 @@
 
 @{
     ViewData["Title"] = "Pedidos";
-    var permisoGestion = User.IsInRole("Administrador") || User.IsInRole("RecepcionVentas");
+
+    var permisoGestion =
+        User.IsInRole("Administrador") ||
+        User.IsInRole("RecepcionVentas");
+
+    var pedidos = Model.ToList();
+
+    string ClaseEstado(string estado)
+    {
+        return estado switch
+        {
+            "Recibido" => "y-status-neutral",
+
+            "Cotizado" => "y-status-warning",
+
+            "Confirmado" => "y-status-info",
+
+            "En producción" => "y-status-primary",
+
+            "Control de calidad" => "y-status-warning",
+
+            "Listo para entrega" => "y-status-info",
+
+            "Entregado" => "y-status-success",
+
+            "Cancelado" => "y-status-danger",
+
+            _ => "y-status-neutral"
+        };
+    }
 }
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">Pedidos</h2>
+<div class="y-list-page">
+
+    <!-- ENCABEZADO -->
+
+    <div class="y-page-header">
+
+        <div>
+
+            <div class="y-eyebrow">
+                Gestión comercial
+            </div>
+
+            <h1 class="y-page-title">
+                Pedidos
+            </h1>
+
+            <p class="y-page-description">
+                Consulta los pedidos, cotizaciones,
+                pagos y entregas registrados.
+            </p>
+
+        </div>
+
         @if (permisoGestion)
         {
-            <a asp-action="Create" class="btn btn-dark">Nuevo pedido</a>
+            <div class="y-page-actions">
+
+                <a asp-action="Create"
+                   class="btn btn-primary">
+
+                    <svg class="y-action-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M12 5v14M5 12h14" />
+
+                    </svg>
+
+                    Nuevo pedido
+
+                </a>
+
+            </div>
         }
+
     </div>
 
-    <form method="get" asp-action="Index" class="row g-2 mb-3">
-        <div class="col-md-5">
-            <input type="text"
-                   name="buscar"
-                   value="@ViewBag.Buscar"
-                   class="form-control"
-                   placeholder="Buscar por cliente, estado u observación..." />
+
+    <!-- FILTROS -->
+
+    <div class="y-filter-card">
+
+        <form method="get"
+              asp-action="Index"
+              class="y-filter-form">
+
+            <div class="y-search-field">
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <circle cx="11"
+                            cy="11"
+                            r="7" />
+
+                    <path d="m16 16 5 5" />
+
+                </svg>
+
+                <input type="text"
+                       name="buscar"
+                       value="@ViewBag.Buscar"
+                       class="form-control"
+                       aria-label="Buscar pedidos"
+                       placeholder="Buscar por cliente, estado u observación..." />
+
+            </div>
+
+            <div class="y-filter-select">
+
+                <select name="estado"
+                        asp-items="ViewBag.EstadosFiltro"
+                        class="form-select"
+                        aria-label="Filtrar por estado">
+
+                    <option value="">
+                        Todos los estados
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="y-filter-actions">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <svg class="y-action-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M4 5h16l-6 7v6l-4 2v-8Z" />
+
+                    </svg>
+
+                    Filtrar
+
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Limpiar
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- LISTADO -->
+
+    <section class="y-table-card">
+
+        <div class="y-table-heading">
+
+            <h2>
+                Listado de pedidos
+            </h2>
+
+            <span class="y-record-count">
+
+                @pedidos.Count registros
+
+            </span>
+
         </div>
 
-        <div class="col-md-3">
-            <select name="estado"
-                    asp-items="ViewBag.EstadosFiltro"
-                    class="form-select">
-                <option value="">-- Todos los estados --</option>
-            </select>
-        </div>
+        <div class="table-responsive">
 
-        <div class="col-auto">
-            <button type="submit" class="btn btn-outline-dark">
-                Filtrar
-            </button>
+            <table class="table table-hover align-middle y-table y-table-orders">
 
-            <a asp-action="Index" class="btn btn-outline-secondary">
-                Limpiar
-            </a>
-        </div>
-    </form>
+                <thead>
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Pedido</th>
-                    <th>Cliente</th>
-                    <th>Entrega</th>
-                    <th>Estado</th>
-                    <th class="text-end">Total</th>
-                    <th class="text-end">Total pagado</th>
-                    <th class="text-end">Saldo pendiente</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @if (!Model.Any())
-                {
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-3">
-                            No hay pedidos registrados.
-                        </td>
+
+                        <th>Pedido</th>
+
+                        <th>Cliente</th>
+
+                        <th>Entrega</th>
+
+                        <th>Estado</th>
+
+                        <th class="text-end">
+                            Total
+                        </th>
+
+                        <th class="text-end">
+                            Total pagado
+                        </th>
+
+                        <th class="text-end">
+                            Saldo pendiente
+                        </th>
+
+                        <th class="text-end">
+                            Acciones
+                        </th>
+
                     </tr>
-                }
-                else
-                {
-                    @foreach (var item in Model)
+
+                </thead>
+
+                <tbody>
+
+                    @if (!pedidos.Any())
                     {
-                        var saldo = Math.Max(0m, item.Total - item.Adelanto);
-                        var puedeEditar = permisoGestion &&
-                            (item.Estado == "Recibido" || item.Estado == "Cotizado");
-                        var puedeEliminar = puedeEditar && item.Adelanto == 0m;
-
                         <tr>
-                            <td>#@item.Id</td>
 
-                            <td>@(item.Cliente?.Nombre ?? "-")</td>
+                            <td colspan="8">
 
-                            <td>@item.FechaEntrega.ToString("dd/MM/yyyy")</td>
+                                <div class="y-empty-state">
 
-                            <td>
-                                <span class="badge bg-dark">
-                                    @item.Estado
-                                </span>
-                            </td>
+                                    <div class="y-empty-icon">
 
-                            <td class="text-end">
-                                @item.Total.ToString("0.00")
-                            </td>
+                                        <svg viewBox="0 0 24 24"
+                                             aria-hidden="true">
 
-                            <td class="text-end">
-                                @item.Adelanto.ToString("0.00")
-                            </td>
+                                            <use href="#icon-orders"></use>
 
-                            <td class="text-end">
-                                @if (item.Adelanto > item.Total)
-                                {
-                                    <span class="badge bg-danger">
-                                        Revisar importes
-                                    </span>
-                                }
-                                else if (item.Total <= 0)
-                                {
-                                    <span class="text-muted">
-                                        0.00
-                                    </span>
-                                }
-                                else if (saldo == 0)
-                                {
-                                    <span class="text-success fw-bold">
-                                        @saldo.ToString("0.00")
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="text-danger fw-bold">
-                                        @saldo.ToString("0.00")
-                                    </span>
-                                }
-                            </td>
+                                        </svg>
 
-                            <td class="text-end">
-                                <a asp-action="Details"
-                                   asp-route-id="@item.Id"
-                                   class="btn btn-sm btn-outline-secondary">
-                                    Detalle
-                                </a>
+                                    </div>
 
-                                @if (puedeEditar)
-                                {
-                                    <a asp-action="Edit"
-                                       asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-dark">
-                                        Editar
-                                    </a>
-                                }
+                                    <strong>
+                                        No se encontraron pedidos
+                                    </strong>
 
-                                @if (puedeEliminar)
-                                {
-                                    <a asp-action="Delete"
-                                       asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-danger">
-                                        Eliminar
-                                    </a>
-                                }
+                                    <p>
+                                        No hay registros que coincidan
+                                        con los filtros seleccionados.
+                                    </p>
+
+                                </div>
 
                             </td>
+
                         </tr>
                     }
-                }
-            </tbody>
-        </table>
-    </div>
+                    else
+                    {
+                        @foreach (var item in pedidos)
+                        {
+                            var saldo = Math.Max(
+                                0m,
+                                item.Total - item.Adelanto
+                            );
+
+                            var puedeEditar =
+                                permisoGestion &&
+                                (item.Estado == "Recibido" ||
+                                 item.Estado == "Cotizado");
+
+                            var puedeEliminar =
+                                puedeEditar &&
+                                item.Adelanto == 0m;
+
+                            <tr>
+
+                                <td>
+
+                                    <span class="y-table-id">
+
+                                        #@item.Id
+
+                                    </span>
+
+                                </td>
+
+                                <td class="y-table-primary">
+
+                                    @(item.Cliente?.Nombre ?? "-")
+
+                                </td>
+
+                                <td class="y-table-date y-table-secondary">
+
+                                    @item.FechaEntrega.ToString("dd/MM/yyyy")
+
+                                </td>
+
+                                <td>
+
+                                    <span class="y-status @ClaseEstado(item.Estado)">
+
+                                        @item.Estado
+
+                                    </span>
+
+                                </td>
+
+                                <td class="text-end y-table-money">
+
+                                    S/ @item.Total.ToString("0.00")
+
+                                </td>
+
+                                <td class="text-end y-table-money">
+
+                                    S/ @item.Adelanto.ToString("0.00")
+
+                                </td>
+
+                                <td class="text-end y-table-money">
+
+                                    @if (item.Adelanto > item.Total)
+                                    {
+                                        <span class="y-status y-status-danger">
+
+                                            Revisar importes
+
+                                        </span>
+                                    }
+                                    else if (item.Total <= 0)
+                                    {
+                                        <span class="text-muted">
+
+                                            S/ 0.00
+
+                                        </span>
+                                    }
+                                    else if (saldo == 0)
+                                    {
+                                        <span class="text-success fw-semibold">
+
+                                            S/ @saldo.ToString("0.00")
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger fw-semibold">
+
+                                            S/ @saldo.ToString("0.00")
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <div class="y-table-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="y-table-action">
+
+                                            <svg class="y-action-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="M2 12s3.5-7 10-7
+                                                10 7 10 7-3.5 7-10 7
+                                                S2 12 2 12Z" />
+
+                                                <circle cx="12"
+                                                        cy="12"
+                                                        r="3" />
+
+                                            </svg>
+
+                                            Detalle
+
+                                        </a>
+
+                                        @if (puedeEditar)
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="y-table-action y-table-action-edit">
+
+                                                <svg class="y-action-icon"
+                                                     viewBox="0 0 24 24"
+                                                     aria-hidden="true">
+
+                                                    <path d="m14 5 5 5
+                                                    M4 20l4-1 12-12
+                                                    -4-4L4 15Z" />
+
+                                                </svg>
+
+                                                Editar
+
+                                            </a>
+                                        }
+
+                                        @if (puedeEliminar)
+                                        {
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.Id"
+                                               class="y-table-action y-table-action-delete">
+
+                                                <svg class="y-action-icon"
+                                                     viewBox="0 0 24 24"
+                                                     aria-hidden="true">
+
+                                                    <path d="M3 6h18
+                                                    M8 6V3h8v3
+                                                    M5 6l1 15h12l1-15
+                                                    M10 10v7M14 10v7" />
+
+                                                </svg>
+
+                                                Eliminar
+
+                                            </a>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="y-table-footer">
+
+            Mostrando @pedidos.Count registros encontrados.
+
+        </div>
+
+    </section>
+
 </div>

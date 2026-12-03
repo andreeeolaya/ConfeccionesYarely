@@ -2,67 +2,197 @@
 
 @{
     ViewData["Title"] = "Categorías de prenda";
+
+    var categorias = Model.ToList();
+
+    var cantidad = categorias.Count == 1
+        ? "1 registro"
+        : $"{categorias.Count} registros";
 }
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">Categorías de prenda</h2>
-        <a asp-action="Create" class="btn btn-dark">Nueva categoría</a>
+<div class="y-list-page">
+
+    <div class="y-page-header">
+
+        <div>
+            <div class="y-eyebrow">Catálogos</div>
+
+            <h1 class="y-page-title">Categorías de prenda</h1>
+
+            <p class="y-page-description">
+                Organiza y administra las categorías de prendas textiles.
+            </p>
+        </div>
+
+        <div class="y-page-actions">
+            <a asp-action="Create" class="btn btn-primary">
+                <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                Nueva categoría
+            </a>
+        </div>
+
     </div>
 
-    <form method="get" asp-action="Index" class="row g-2 mb-3">
-        <div class="col-md-6">
-            <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar por nombre o descripción..." />
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-outline-dark">Buscar</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
-        </div>
-    </form>
+    <div class="y-filter-card">
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Nombre</th>
-                    <th>Descripción</th>
-                    <th>Estado</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (!Model.Any())
-                {
+        <form method="get" asp-action="Index" class="y-filter-form">
+
+            <div class="y-search-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m16 16 5 5" />
+                </svg>
+
+                <input type="text"
+                       name="buscar"
+                       value="@ViewBag.Buscar"
+                       class="form-control"
+                       aria-label="Buscar categorías"
+                       placeholder="Buscar por nombre o descripción..." />
+            </div>
+
+            <div class="y-filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    Buscar
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Limpiar
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <section class="y-table-card">
+
+        <div class="y-table-heading">
+            <h2>Listado de categorías</h2>
+
+            <span class="y-record-count">@cantidad</span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle y-table">
+
+                <thead>
                     <tr>
-                        <td colspan="4" class="text-center text-muted py-3">No hay categorías registradas.</td>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
-                }
-                else
-                {
-                    @foreach (var item in Model)
+                </thead>
+
+                <tbody>
+
+                    @if (!categorias.Any())
                     {
                         <tr>
-                            <td>@item.Nombre</td>
-                            <td>@(item.Descripcion ?? "-")</td>
-                            <td>
-                                @if (item.Activo)
-                                {
-                                    <span class="badge bg-success">Activa</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">Inactiva</span>
-                                }
-                            </td>
-                            <td class="text-end">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detalle</a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-dark">Editar</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            <td colspan="4">
+                                <div class="y-empty-state">
+
+                                    <div class="y-empty-icon">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <use href="#icon-shirt"></use>
+                                        </svg>
+                                    </div>
+
+                                    <strong>No se encontraron categorías</strong>
+
+                                    <p>No hay categorías que coincidan con la búsqueda.</p>
+
+                                </div>
                             </td>
                         </tr>
                     }
-                }
-            </tbody>
-        </table>
-    </div>
+                    else
+                    {
+                        @foreach (var item in categorias)
+                        {
+                            <tr>
+
+                                <td class="y-table-primary">
+                                    @item.Nombre
+                                </td>
+
+                                <td class="y-table-secondary">
+                                    @(item.Descripcion ?? "-")
+                                </td>
+
+                                <td>
+                                    @if (item.Activo)
+                                    {
+                                        <span class="y-status y-status-success">
+                                            Activa
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="y-status y-status-neutral">
+                                            Inactiva
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="y-table-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="y-table-action">
+
+                                            <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
+
+                                            Detalle
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="y-table-action y-table-action-edit">
+
+                                            <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="m14 5 5 5M4 20l4-1 12-12-4-4L4 15Z" />
+                                            </svg>
+
+                                            Editar
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="y-table-action y-table-action-delete">
+
+                                            <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                                            </svg>
+
+                                            Eliminar
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="y-table-footer">
+            Mostrando @cantidad.
+        </div>
+
+    </section>
+
 </div>

@@ -1,36 +1,23 @@
-﻿@model ConfeccionesYarely.Models.Material
-
+@model ConfeccionesYarely.Models.Material
 @{
-    ViewData["Title"] = "Desactivar Material";
+    ViewData["Title"] = "Desactivar material";
 }
-
-<div class="container mt-4">
-    <h2>Desactivar Material</h2>
-
-    <div class="alert alert-warning">
-        ¿Estás seguro de que deseas desactivar este material?
+<div class="y-form-page y-confirm-page">
+    <div class="y-page-header">
+        <div><div class="y-eyebrow">Almacén / Materiales</div><h1 class="y-page-title">Desactivar material</h1><p class="y-page-description">Revisa los datos antes de confirmar la operación.</p></div>
+        <div class="y-page-actions"><a asp-action="Index" class="btn btn-outline-secondary y-form-back"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg> Volver</a></div>
     </div>
-
-    <dl class="row">
-        <dt class="col-sm-3">Código:</dt>
-        <dd class="col-sm-9">@Model.Codigo</dd>
-
-        <dt class="col-sm-3">Nombre:</dt>
-        <dd class="col-sm-9">@Model.Nombre</dd>
-
-        <dt class="col-sm-3">Stock actual:</dt>
-        <dd class="col-sm-9">@Model.StockActual</dd>
-    </dl>
-
     <form asp-action="Desactivar" method="post">
+        
         <input type="hidden" asp-for="Id" />
-
-        <button type="submit" class="btn btn-warning">
-            Confirmar desactivación
-        </button>
-
-        <a asp-action="Index" class="btn btn-secondary">
-            Cancelar
-        </a>
+        <section class="y-form-card">
+            <div class="y-form-card-header"><div class="y-form-card-icon y-form-card-icon-danger"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 9h6M9 13h6M9 17h4" /></svg></div><div><h2>Confirmación de desactivación</h2><p>Revisa los datos antes de confirmar la operación.</p></div></div>
+            <div class="y-form-body">
+                <div class="y-confirm-warning" role="alert"><div><strong>Confirmar operación</strong><p>¿Estás seguro de que deseas desactivar este material?</p></div></div>
+                <dl class="y-confirm-details"><div class="y-confirm-detail"><dt>Código:</dt><dd>@Model.Codigo</dd></div><div class="y-confirm-detail"><dt>Nombre:</dt><dd>@Model.Nombre</dd></div><div class="y-confirm-detail"><dt>Stock actual:</dt><dd>@Model.StockActual</dd></div></dl>
+            </div>
+            <div class="y-form-footer"><a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a><button type="submit" class="btn btn-warning"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z" /><path d="M12 9v5M12 17h.01" /></svg> Confirmar desactivación</button></div>
+        </section>
     </form>
+</div>
 </div>

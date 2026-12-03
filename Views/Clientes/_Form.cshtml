@@ -1,0 +1,118 @@
+﻿@model ConfeccionesYarely.Models.Cliente
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger">
+</div>
+
+<div class="row g-4">
+
+    <!-- TIPO -->
+
+    <div class="col-md-4">
+
+        <label asp-for="Tipo"
+               class="form-label">
+        </label>
+
+        <input asp-for="Tipo"
+               class="form-control"
+               placeholder="Ej. Persona / Empresa" />
+
+        <span asp-validation-for="Tipo"
+              class="text-danger">
+        </span>
+
+    </div>
+
+
+    <!-- NOMBRE -->
+
+    <div class="col-md-8">
+
+        <label asp-for="Nombre"
+               class="form-label">
+        </label>
+
+        <input asp-for="Nombre"
+               class="form-control"
+               placeholder="Nombre del cliente" />
+
+        <span asp-validation-for="Nombre"
+              class="text-danger">
+        </span>
+
+    </div>
+
+
+    <!-- DOCUMENTO -->
+
+    <div class="col-md-6">
+
+        <label asp-for="Documento"
+               class="form-label">
+        </label>
+
+        <input asp-for="Documento"
+               class="form-control"
+               placeholder="Número de documento" />
+
+        <span asp-validation-for="Documento"
+              class="text-danger">
+        </span>
+
+    </div>
+
+
+    <!-- CONTACTO -->
+
+    <div class="col-md-6">
+
+        <label asp-for="Contacto"
+               class="form-label">
+        </label>
+
+        <input asp-for="Contacto"
+               class="form-control"
+               placeholder="Teléfono o contacto" />
+
+        <span asp-validation-for="Contacto"
+              class="text-danger">
+        </span>
+
+    </div>
+
+
+    <!-- ESTADO -->
+
+    <div class="col-12">
+
+        <div class="y-form-switch-card">
+
+            <div>
+
+                <label asp-for="Activo"
+                       class="form-check-label">
+
+                    Cliente activo
+
+                </label>
+
+                <p>
+                    Estado de disponibilidad del cliente.
+                </p>
+
+            </div>
+
+            <div class="form-check form-switch">
+
+                <input asp-for="Activo"
+                       class="form-check-input"
+                       role="switch" />
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

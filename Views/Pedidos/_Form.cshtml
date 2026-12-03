@@ -1,0 +1,160 @@
+﻿@model ConfeccionesYarely.Models.Pedido
+
+@{
+    var esEdicion = ViewData["EsEdicion"] is true;
+}
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger">
+</div>
+
+<div class="row g-4">
+
+    <!-- CLIENTE -->
+
+    <div class="col-md-6">
+
+        <label asp-for="ClienteId"
+               class="form-label">
+            Cliente
+        </label>
+
+        <select asp-for="ClienteId"
+                asp-items="ViewBag.Clientes"
+                class="form-select">
+
+            <option value="">
+                Seleccione un cliente
+            </option>
+
+        </select>
+
+        <span asp-validation-for="ClienteId"
+              class="text-danger">
+        </span>
+
+    </div>
+
+
+    <!-- FECHA DE ENTREGA -->
+
+    <div class="col-md-3">
+
+        <label asp-for="FechaEntrega"
+               class="form-label">
+            Fecha de entrega
+        </label>
+
+        <input asp-for="FechaEntrega"
+               type="date"
+               class="form-control" />
+
+        <span asp-validation-for="FechaEntrega"
+              class="text-danger">
+        </span>
+
+    </div>
+
+
+    <!-- ESTADO -->
+
+    <div class="col-md-3">
+
+        @if (esEdicion)
+        {
+            <label asp-for="Estado"
+                   class="form-label">
+                Estado
+            </label>
+
+            <select asp-for="Estado"
+                    asp-items="ViewBag.Estados"
+                    class="form-select">
+            </select>
+
+            <span asp-validation-for="Estado"
+                  class="text-danger">
+            </span>
+        }
+        else
+        {
+            <label for="EstadoInicial"
+                   class="form-label">
+                Estado inicial
+            </label>
+
+            <input id="EstadoInicial"
+                   type="text"
+                   value="Recibido"
+                   class="form-control"
+                   readonly />
+        }
+
+    </div>
+
+
+    <!-- OBSERVACIONES -->
+
+    <div class="col-12">
+
+        <label asp-for="Observaciones"
+               class="form-label">
+            Observaciones
+        </label>
+
+        <input asp-for="Observaciones"
+               class="form-control"
+               placeholder="Indicaciones generales del pedido..." />
+
+        <span asp-validation-for="Observaciones"
+              class="text-danger">
+        </span>
+
+    </div>
+
+
+    <!-- INFORMACIÓN DE PAGOS -->
+
+    <div class="col-12">
+
+        <div class="y-form-info">
+
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+
+                <circle cx="12" cy="12" r="9" />
+
+                <path d="M12 11v5M12 7h.01" />
+
+            </svg>
+
+            <div>
+
+                <strong>
+                    Registro de pagos
+                </strong>
+
+                @if (esEdicion)
+                {
+                    <p>
+                        Los importes del pedido se calculan
+                        automáticamente. Para registrar o gestionar
+                        pagos, ingrese al detalle del pedido.
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        Los anticipos y demás pagos se registrarán
+                        desde el detalle del pedido después de
+                        agregar las prendas.
+                    </p>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

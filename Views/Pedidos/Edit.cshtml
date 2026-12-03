@@ -2,54 +2,155 @@
 
 @{
     ViewData["Title"] = "Editar pedido";
+    ViewData["EsEdicion"] = true;
 }
 
-<div class="container py-4">
-    <h2 class="mb-3">Editar pedido #@Model.Id</h2>
+<div class="y-form-page">
 
-    <form asp-action="Edit" method="post" class="row g-3">
-        @Html.AntiForgeryToken()
-        <input type="hidden" asp-for="Id" />
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <!-- ENCABEZADO -->
 
-        <div class="col-md-6">
-            <label asp-for="ClienteId" class="form-label">Cliente</label>
-            <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
-                <option value="">-- Seleccione un cliente --</option>
-            </select>
-            <span asp-validation-for="ClienteId" class="text-danger"></span>
-        </div>
+    <div class="y-page-header">
 
-        <div class="col-md-3">
-            <label asp-for="FechaEntrega" class="form-label">Fecha de entrega</label>
-            <input asp-for="FechaEntrega" type="date" class="form-control" />
-            <span asp-validation-for="FechaEntrega" class="text-danger"></span>
-        </div>
+        <div>
 
-        <div class="col-md-3">
-            <label asp-for="Estado" class="form-label">Estado</label>
-            <select asp-for="Estado" asp-items="ViewBag.Estados" class="form-select"></select>
-            <span asp-validation-for="Estado" class="text-danger"></span>
-        </div>
-
-        <div class="col-md-12">
-            <label asp-for="Observaciones" class="form-label">Observaciones</label>
-            <input asp-for="Observaciones" class="form-control" />
-            <span asp-validation-for="Observaciones" class="text-danger"></span>
-        </div>
-
-        <div class="col-12">
-            <div class="alert alert-info mb-0">
-                Los importes del pedido se calculan automáticamente. Para registrar o gestionar pagos, ingrese al detalle del pedido.
+            <div class="y-eyebrow">
+                Gestión comercial / Pedidos
             </div>
+
+            <h1 class="y-page-title">
+                Editar pedido #@Model.Id
+            </h1>
+
+            <p class="y-page-description">
+                Actualiza la información general
+                del pedido seleccionado.
+            </p>
+
         </div>
 
-        <div class="col-12">
-            <button type="submit" class="btn btn-dark">Guardar cambios</button>
-            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Detalle</a>
-            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+        <div class="y-page-actions">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary y-form-back">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M19 12H5m7-7-7 7 7 7" />
+
+                </svg>
+
+                Volver
+
+            </a>
+
         </div>
+
+    </div>
+
+
+    <!-- FORMULARIO -->
+
+    <form asp-action="Edit" method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <section class="y-form-card">
+
+            <div class="y-form-card-header">
+
+                <div class="y-form-card-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="m14 5 5 5M4 20l4-1
+                        12-12-4-4L4 15Z" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2>
+                        Información del pedido
+                    </h2>
+
+                    <p>
+                        Modifica los datos generales
+                        y la planificación de entrega.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="y-form-body">
+
+                <partial name="_Form" model="Model" />
+
+            </div>
+
+
+            <div class="y-form-footer">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Cancelar
+
+                </a>
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-outline-dark">
+
+                    <svg class="y-action-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M2 12s3.5-7 10-7
+                        10 7 10 7-3.5 7-10 7
+                        S2 12 2 12Z" />
+
+                        <circle cx="12" cy="12" r="3" />
+
+                    </svg>
+
+                    Ver detalle
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <svg class="y-action-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5
+                        a2 2 0 0 1 2-2h12l4 4v12
+                        a2 2 0 0 1-2 2Z" />
+
+                        <path d="M7 3v7h10V3M7 21v-7h10v7" />
+
+                    </svg>
+
+                    Guardar cambios
+
+                </button>
+
+            </div>
+
+        </section>
+
     </form>
+
 </div>
 
 @section Scripts {

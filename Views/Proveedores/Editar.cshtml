@@ -1,57 +1,69 @@
-﻿@model ConfeccionesYarely.Models.Proveedor
-
-<h1>Editar proveedor</h1>
-
-<form asp-action="Editar" method="post">
-
-    <input type="hidden" asp-for="Id" />
-
-    <div asp-validation-summary="All"
-         class="text-danger"></div>
-
-    <div class="mb-3">
-        <label asp-for="Nombre"></label>
-        <input asp-for="Nombre"
-               class="form-control" />
+@model ConfeccionesYarely.Models.Proveedor
+@{
+    ViewData["Title"] = "Editar proveedor";
+}
+<div class="y-form-page">
+    <div class="y-page-header">
+        <div><div class="y-eyebrow">Almacén / Proveedores</div><h1 class="y-page-title">Editar proveedor</h1><p class="y-page-description">Completa la información del formulario.</p></div>
+        <div class="y-page-actions"><a asp-action="Index" class="btn btn-outline-secondary y-form-back"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg> Volver</a></div>
     </div>
+    <form asp-action="Editar" method="post">
+        
+        <input type="hidden" asp-for="Id" />
+        <section class="y-form-card">
+            <div class="y-form-card-header"><div class="y-form-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 9h6M9 13h6M9 17h4" /></svg></div><div><h2>Información del registro</h2><p>Completa la información del formulario.</p></div></div>
+            <div class="y-form-body">
+                <div class="row g-4">
 
-    <div class="mb-3">
-        <label asp-for="Ruc"></label>
-        <input asp-for="Ruc"
-               class="form-control" />
-    </div>
+    
 
-    <div class="mb-3">
-        <label asp-for="Contacto"></label>
-        <input asp-for="Contacto"
-               class="form-control" />
-    </div>
+                    <div class="col-12">
+                        <div asp-validation-summary="All"
+                             class="text-danger"></div>
+                    </div>
 
-    <div class="mb-3">
-        <label asp-for="Telefono"></label>
-        <input asp-for="Telefono"
-               class="form-control" />
-    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Nombre" class="form-label"></label>
+                        <input asp-for="Nombre"
+                               class="form-control" />
+                    </div>
 
-    <div class="mb-3">
-        <label asp-for="Correo"></label>
-        <input asp-for="Correo"
-               class="form-control" />
-    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Ruc" class="form-label">RUC</label>
+                        <input asp-for="Ruc"
+                               class="form-control" />
+                    </div>
 
-    <div class="mb-3">
-        <label asp-for="Direccion"></label>
-        <input asp-for="Direccion"
-               class="form-control" />
-    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Contacto" class="form-label"></label>
+                        <input asp-for="Contacto"
+                               class="form-control" />
+                    </div>
 
-    <div class="form-check">
-        <input asp-for="Activo"
-               class="form-check-input" />
-        <label asp-for="Activo"></label>
-    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Telefono" class="form-label">Teléfono</label>
+                        <input asp-for="Telefono"
+                               class="form-control" />
+                    </div>
 
-    <button class="btn btn-primary mt-3">
-        Actualizar
-    </button>
-</form>
+                    <div class="col-md-6">
+                        <label asp-for="Correo" class="form-label"></label>
+                        <input asp-for="Correo"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Direccion" class="form-label">Dirección</label>
+                        <input asp-for="Direccion"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-12"><div class="y-form-switch-card"><div><label asp-for="Activo" class="form-check-label">Registro activo</label><p>Estado de disponibilidad del registro.</p></div><div class="form-check form-switch"><input asp-for="Activo" class="form-check-input" role="switch" /></div></div></div>
+
+    
+                </div>
+            </div>
+            <div class="y-form-footer"><a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a><button type="submit" class="btn btn-primary"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z" /><path d="M7 3v7h10V3M7 21v-7h10v7" /></svg> Actualizar</button></div>
+        </section>
+    </form>
+</div>

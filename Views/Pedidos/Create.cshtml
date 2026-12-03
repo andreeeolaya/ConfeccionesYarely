@@ -2,51 +2,127 @@
 
 @{
     ViewData["Title"] = "Nuevo pedido";
+    ViewData["EsEdicion"] = false;
 }
 
-<div class="container py-4">
-    <h2 class="mb-3">Nuevo pedido</h2>
+<div class="y-form-page">
 
-    <form asp-action="Create" method="post" class="row g-3">
-        @Html.AntiForgeryToken()
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <!-- ENCABEZADO -->
 
-        <div class="col-md-6">
-            <label asp-for="ClienteId" class="form-label">Cliente</label>
-            <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
-                <option value="">-- Seleccione un cliente --</option>
-            </select>
-            <span asp-validation-for="ClienteId" class="text-danger"></span>
-        </div>
+    <div class="y-page-header">
 
-        <div class="col-md-3">
-            <label asp-for="FechaEntrega" class="form-label">Fecha de entrega</label>
-            <input asp-for="FechaEntrega" type="date" class="form-control" />
-            <span asp-validation-for="FechaEntrega" class="text-danger"></span>
-        </div>
+        <div>
 
-        <div class="col-md-3">
-            <label class="form-label">Estado inicial</label>
-            <input type="text" value="Recibido" class="form-control" readonly />
-        </div>
-
-        <div class="col-md-12">
-            <label asp-for="Observaciones" class="form-label">Observaciones</label>
-            <input asp-for="Observaciones" class="form-control" placeholder="Indicaciones generales del pedido..." />
-            <span asp-validation-for="Observaciones" class="text-danger"></span>
-        </div>
-
-        <div class="col-12">
-            <div class="alert alert-info mb-0">
-                Los anticipos y demás pagos se registrarán desde el detalle del pedido después de agregar las prendas.
+            <div class="y-eyebrow">
+                Gestión comercial / Pedidos
             </div>
+
+            <h1 class="y-page-title">
+                Nuevo pedido
+            </h1>
+
+            <p class="y-page-description">
+                Completa la información para registrar
+                un nuevo pedido.
+            </p>
+
         </div>
 
-        <div class="col-12">
-            <button type="submit" class="btn btn-dark">Crear y agregar prendas</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+        <div class="y-page-actions">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary y-form-back">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M19 12H5m7-7-7 7 7 7" />
+
+                </svg>
+
+                Volver
+
+            </a>
+
         </div>
+
+    </div>
+
+
+    <!-- FORMULARIO -->
+
+    <form asp-action="Create" method="post">
+
+        @Html.AntiForgeryToken()
+
+        <section class="y-form-card">
+
+            <div class="y-form-card-header">
+
+                <div class="y-form-card-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <use href="#icon-orders"></use>
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2>
+                        Información del pedido
+                    </h2>
+
+                    <p>
+                        Datos generales y planificación de entrega.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="y-form-body">
+
+                <partial name="_Form" model="Model" />
+
+            </div>
+
+
+            <div class="y-form-footer">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Crear y agregar prendas
+
+                    <svg class="y-action-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M5 12h14m-7-7 7 7-7 7" />
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+        </section>
+
     </form>
+
 </div>
 
 @section Scripts {

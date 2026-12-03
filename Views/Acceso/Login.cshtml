@@ -2,72 +2,429 @@
 
 @{
     ViewData["Title"] = "Iniciar sesión";
+
+    Layout = "_LayoutAuth";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
+<div class="y-login">
 
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
+    <!-- PANEL DE IDENTIDAD VISUAL -->
 
-                <h2 class="text-center mb-2">
-                    Confecciones Yarely
-                </h2>
+    <section class="y-login-brand-panel">
 
-                <p class="text-center text-muted mb-4">
-                    Iniciar sesión
-                </p>
+        <!-- LOGOTIPO -->
 
-                <form asp-controller="Acceso"
-                      asp-action="Login"
-                      method="post">
+        <div class="y-login-brand">
 
-                    <div asp-validation-summary="ModelOnly"
-                         class="text-danger mb-3"></div>
+            <div class="y-login-brand-icon">
 
-                    <div class="mb-3">
-                        <label asp-for="NombreUsuario"
-                               class="form-label"></label>
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
 
-                        <input asp-for="NombreUsuario"
-                               class="form-control"
-                               autocomplete="username"
-                               placeholder="Ingrese su usuario" />
+                    <circle cx="6" cy="6" r="3" />
 
-                        <span asp-validation-for="NombreUsuario"
-                              class="text-danger"></span>
-                    </div>
+                    <circle cx="6" cy="18" r="3" />
 
-                    <div class="mb-3">
-                        <label asp-for="Password"
-                               class="form-label"></label>
+                    <path d="m8 8 13 13M8 16 21 3" />
 
-                        <input asp-for="Password"
-                               class="form-control"
-                               autocomplete="current-password"
-                               placeholder="Ingrese su contraseña" />
-
-                        <span asp-validation-for="Password"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="d-grid">
-                        <button type="submit"
-                                class="btn btn-primary">
-                            Iniciar sesión
-                        </button>
-                    </div>
-
-                </form>
+                </svg>
 
             </div>
+
+            <div class="y-login-brand-text">
+
+                <strong>YARELY</strong>
+
+                <span>Confecciones</span>
+
+            </div>
+
         </div>
 
-    </div>
+
+        <!-- PRESENTACIÓN -->
+
+        <div class="y-login-presentation">
+
+            <div class="y-login-eyebrow">
+                Gestión textil
+            </div>
+
+            <h1>
+                Organiza, produce y crece.
+            </h1>
+
+            <p>
+                Gestiona tus operaciones comerciales
+                y productivas desde una sola plataforma.
+            </p>
+
+
+            <!-- ILUSTRACIÓN TEXTIL -->
+
+            <div class="y-login-art"
+                 aria-hidden="true">
+
+                <svg viewBox="0 0 360 280"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <g fill="none"
+                       stroke="currentColor"
+                       stroke-linecap="round"
+                       stroke-linejoin="round">
+
+                        <circle cx="180"
+                                cy="140"
+                                r="125"
+                                stroke-width="1"
+                                opacity=".12" />
+
+                        <circle cx="180"
+                                cy="140"
+                                r="110"
+                                stroke-width="1"
+                                opacity=".15" />
+
+                        <g stroke-width="2"
+                           opacity=".8">
+
+                            <path d="M140 45
+                            L90 70
+                            L65 120
+                            L105 142
+                            L128 116
+                            L128 235
+                            L232 235
+                            L232 116
+                            L255 142
+                            L295 120
+                            L270 70
+                            L220 45
+                            Q180 85 140 45 Z" />
+
+                            <path d="M140 45
+                            Q180 101 220 45" />
+
+                            <path d="M138 225 H222"
+                                  stroke-dasharray="4 5" />
+
+                            <path d="M76 122 L109 137
+                            M251 137 L284 122"
+                                  stroke-dasharray="4 5" />
+
+                            <path d="M192 110
+                            H218
+                            V141
+                            L205 148
+                            L192 141 Z" />
+
+                            <path d="M197 116
+                            H213
+                            V137"
+                                  stroke-dasharray="3 4" />
+
+                        </g>
+
+                        <g stroke-width="1.5"
+                           opacity=".45">
+
+                            <circle cx="55"
+                                    cy="202"
+                                    r="9" />
+
+                            <circle cx="55"
+                                    cy="230"
+                                    r="9" />
+
+                            <path d="M62 209 L95 240
+                            M62 223 L95 192" />
+
+                            <path d="M303 40 V60
+                            M293 50 H313" />
+
+                            <path d="M55 40 V56
+                            M47 48 H63" />
+
+                            <circle cx="307"
+                                    cy="216"
+                                    r="4" />
+
+                        </g>
+
+                    </g>
+
+                </svg>
+
+            </div>
+
+        </div>
+
+
+        <!-- PIE DEL PANEL -->
+
+        <div class="y-login-brand-footer">
+
+            <span>Sistema de gestión de confecciones</span>
+
+            <span>MVP 1</span>
+
+        </div>
+
+    </section>
+
+
+    <!-- PANEL DE AUTENTICACIÓN -->
+
+    <section class="y-login-form-panel">
+
+        <div class="y-login-form-container">
+
+            <!-- IDENTIDAD PARA MÓVILES -->
+
+            <div class="y-login-mobile-brand">
+
+                <div class="y-login-mobile-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <circle cx="6" cy="6" r="3" />
+
+                        <circle cx="6" cy="18" r="3" />
+
+                        <path d="m8 8 13 13M8 16 21 3" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <strong>YARELY</strong>
+
+                    <small>Confecciones</small>
+
+                </div>
+
+            </div>
+
+
+            <!-- ENCABEZADO -->
+
+            <div class="y-login-heading">
+
+                <div class="y-login-form-eyebrow">
+                    Bienvenido
+                </div>
+
+                <h2>Iniciar sesión</h2>
+
+                <p>
+                    Ingresa tus credenciales para acceder al sistema.
+                </p>
+
+            </div>
+
+
+            <!-- FORMULARIO EXISTENTE -->
+
+            <form asp-controller="Acceso"
+                  asp-action="Login"
+                  method="post"
+                  class="y-login-form">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+
+                <!-- USUARIO -->
+
+                <div class="y-login-field">
+
+                    <label asp-for="NombreUsuario"
+                           class="y-login-label">
+
+                        Nombre de usuario
+
+                    </label>
+
+                    <div class="y-login-input-wrap">
+
+                        <svg class="y-login-field-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <circle cx="12"
+                                    cy="8"
+                                    r="4" />
+
+                            <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+
+                        </svg>
+
+                        <input asp-for="NombreUsuario"
+                               class="form-control y-login-input"
+                               autocomplete="username"
+                               placeholder="Ingresa tu usuario" />
+
+                    </div>
+
+                    <span asp-validation-for="NombreUsuario"
+                          class="text-danger"></span>
+
+                </div>
+
+
+                <!-- CONTRASEÑA -->
+
+                <div class="y-login-field">
+
+                    <label asp-for="Password"
+                           class="y-login-label">
+
+                        Contraseña
+
+                    </label>
+
+                    <div class="y-login-input-wrap">
+
+                        <svg class="y-login-field-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="4"
+                                  y="10"
+                                  width="16"
+                                  height="11"
+                                  rx="2" />
+
+                            <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+
+                        </svg>
+
+                        <input asp-for="Password"
+                               type="password"
+                               id="Password"
+                               class="form-control y-login-input y-login-password"
+                               autocomplete="current-password"
+                               placeholder="Ingresa tu contraseña" />
+
+                        <button type="button"
+                                class="y-password-toggle"
+                                id="yPasswordToggle"
+                                aria-label="Mostrar contraseña"
+                                aria-controls="Password"
+                                aria-pressed="false">
+
+                            <svg id="yEyeOpen"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="M2 12s3.5-7 10-7
+                                10 7 10 7-3.5 7-10 7
+                                S2 12 2 12Z" />
+
+                                <circle cx="12"
+                                        cy="12"
+                                        r="3" />
+
+                            </svg>
+
+                            <svg id="yEyeClosed"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true"
+                                 hidden>
+
+                                <path d="M3 3l18 18
+                                M10.6 10.6a2 2 0 0 0 2.8 2.8
+                                M9.9 5.2A11 11 0 0 1 12 5
+                                c6.5 0 10 7 10 7
+                                a19 19 0 0 1-3 3.8
+                                M6.3 6.3C3.5 8.5 2 12 2 12
+                                s3.5 7 10 7
+                                a11 11 0 0 0 4.2-.8" />
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+
+                </div>
+
+
+                <!-- BOTÓN DE ACCESO -->
+
+                <button type="submit"
+                        class="btn btn-primary y-login-submit">
+
+                    <span>Iniciar sesión</span>
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+
+                    </svg>
+
+                </button>
+
+            </form>
+
+
+            <!-- INFORMACIÓN DE ACCESO -->
+
+            <div class="y-login-security">
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="m12 2 9 4v6
+                    c0 5-5 9-9 10
+                    -4-1-9-5-9-10V6z" />
+
+                    <path d="m8 12 3 3 5-6" />
+
+                </svg>
+
+                <span>
+                    Acceso exclusivo para usuarios autorizados.
+                </span>
+
+            </div>
+
+
+            <!-- PIE DEL FORMULARIO -->
+
+            <div class="y-login-footer">
+
+                <p>
+                    &copy; @DateTime.Now.Year
+                    Confecciones Yarely
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="Privacy">
+
+                    Privacidad
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </div>
 
 @section Scripts {
+
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
 }

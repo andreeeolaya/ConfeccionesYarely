@@ -1,52 +1,67 @@
-﻿<h1>Registrar movimiento de inventario</h1>
-
-<form asp-action="Movimiento" method="post">
-
-    @Html.AntiForgeryToken()
-
-    <div class="mb-3">
-        <label>Material</label>
-
-        <select name="materialId"
-                asp-items="ViewBag.Materiales"
-                class="form-select"
-                required>
-            <option value="">Seleccione material</option>
-        </select>
+@{
+    ViewData["Title"] = "Registrar movimiento de inventario";
+}
+<div class="y-form-page">
+    <div class="y-page-header">
+        <div><div class="y-eyebrow">Almacén / Inventario</div><h1 class="y-page-title">Registrar movimiento de inventario</h1><p class="y-page-description">Completa la información del formulario.</p></div>
+        <div class="y-page-actions"><a asp-action="Index" class="btn btn-outline-secondary y-form-back"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg> Volver</a></div>
     </div>
+    <form asp-action="Movimiento" method="post">
+        @Html.AntiForgeryToken()
+        
+        <section class="y-form-card">
+            <div class="y-form-card-header"><div class="y-form-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 9h6M9 13h6M9 17h4" /></svg></div><div><h2>Información del registro</h2><p>Completa la información del formulario.</p></div></div>
+            <div class="y-form-body">
+                <div class="row g-4">
 
-    <div class="mb-3">
-        <label>Tipo de movimiento</label>
+    
 
-        <select name="tipo"
-                class="form-select"
-                required>
-            <option>Entrada</option>
-            <option>Salida</option>
-            <option>Ajuste</option>
-        </select>
-    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Material</label>
 
-    <div class="mb-3">
-        <label>Cantidad</label>
+                        <select name="materialId"
+                                asp-items="ViewBag.Materiales"
+                                class="form-select"
+                                required>
+                            <option value="">Seleccione material</option>
+                        </select>
+                    </div>
 
-        <input name="cantidad"
-               type="number"
-               step="0.001"
-               min="0.001"
-               class="form-control"
-               required />
-    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tipo de movimiento</label>
 
-    <div class="mb-3">
-        <label>Motivo</label>
+                        <select name="tipo"
+                                class="form-select"
+                                required>
+                            <option>Entrada</option>
+                            <option>Salida</option>
+                            <option>Ajuste</option>
+                        </select>
+                    </div>
 
-        <input name="motivo"
-               class="form-control"
-               required />
-    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Cantidad</label>
 
-    <button class="btn btn-success">
-        Registrar movimiento
-    </button>
-</form>
+                        <input name="cantidad"
+                               type="number"
+                               step="0.001"
+                               min="0.001"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Motivo</label>
+
+                        <input name="motivo"
+                               class="form-control"
+                               required />
+                    </div>
+
+    
+                </div>
+            </div>
+            <div class="y-form-footer"><a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a><button type="submit" class="btn btn-primary"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z" /><path d="M7 3v7h10V3M7 21v-7h10v7" /></svg> Registrar movimiento</button></div>
+        </section>
+    </form>
+</div>

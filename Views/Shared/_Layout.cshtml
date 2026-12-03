@@ -1,336 +1,649 @@
-﻿@using System.Security.Claims
+﻿
+@using System.Security.Claims
+
+@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+
+    var esAdministrador = User.IsInRole("Administrador");
+    var esRecepcion = User.IsInRole("RecepcionVentas");
+    var esProduccion = User.IsInRole("Produccion");
+    var esOperario = User.IsInRole("Operario");
+
+    var puedeVerPedidos = esAdministrador || esRecepcion || esProduccion;
+    var puedeVerReportes = esAdministrador || esRecepcion || esProduccion;
+
+    var nombreUsuario = User.FindFirst(ClaimTypes.GivenName)?.Value
+        ?? User.Identity?.Name
+        ?? "Usuario";
+
+    var rolUsuario = User.FindFirst(ClaimTypes.Role)?.Value ?? "";
+
+    var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var accionActual = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var iniciales = string.Concat(
+        nombreUsuario.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(p => p[0])
+    ).ToUpperInvariant();
+
+    string Activo(string controlador, string? accion = null)
+    {
+        return controladorActual.Equals(controlador, StringComparison.OrdinalIgnoreCase)
+            && (accion == null || accionActual.Equals(accion, StringComparison.OrdinalIgnoreCase))
+            ? "is-active"
+            : "";
+    }
+
+    bool GrupoActivo(params string[] controladores)
+    {
+        return controladores.Any(c =>
+            c.Equals(controladorActual, StringComparison.OrdinalIgnoreCase));
+    }
+}
 
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - Confecciones Yarely</title>
 
     <script type="importmap"></script>
 
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ConfeccionesYarely.styles.css" asp-append-version="true" />
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/ConfeccionesYarely.styles.css"
+          asp-append-version="true" />
 </head>
 
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
 
-                <a class="navbar-brand"
-                   asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
-                    Confecciones Yarely
-                </a>
+    <!-- Biblioteca de iconos SVG locales -->
+    <svg xmlns="http://www.w3.org/2000/svg"
+         style="display:none"
+         aria-hidden="true">
 
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#navbarSupportedContent"
-                        aria-controls="navbarSupportedContent"
-                        aria-expanded="false"
-                        aria-label="Mostrar navegación">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+        <symbol id="icon-home" viewBox="0 0 24 24">
+            <path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z" />
+        </symbol>
 
-                <div id="navbarSupportedContent"
-                     class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+        <symbol id="icon-users" viewBox="0 0 24 24">
+            <circle cx="9" cy="7" r="4" />
+            <path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8M22 21v-3a6 6 0 0 0-4-6" />
+        </symbol>
 
-                    <ul class="navbar-nav flex-grow-1">
+        <symbol id="icon-orders" viewBox="0 0 24 24">
+            <rect x="5" y="4" width="14" height="17" rx="2" />
+            <path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4" />
+        </symbol>
 
-                        @if (User.IsInRole("Administrador") ||
-                             User.IsInRole("RecepcionVentas") ||
-                             User.IsInRole("Produccion"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Pedidos"
-                                   asp-action="Index">Pedidos</a>
-                            </li>
-                        }
+        <symbol id="icon-shirt" viewBox="0 0 24 24">
+            <path d="M8 3 3 6l-2 5 5 3 2-3v10h8V11l2 3 5-3-2-5-5-3a4 4 0 0 1-8 0z" />
+        </symbol>
 
-                        @if (User.Identity?.IsAuthenticated == true &&
-     User.IsInRole("Administrador"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-area=""
-                                   asp-controller="Usuarios"
-                                   asp-action="Index">
-                                    Usuarios
-                                </a>
-                            </li>
+        <symbol id="icon-factory" viewBox="0 0 24 24">
+            <path d="M3 21V10l6 4V9l6 5V3h5l1 18zM7 18h1M11 18h1M16 18h1" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-area=""
-                                   asp-controller="Bitacora"
-                                   asp-action="Index">
-                                    Bitácora
-                                </a>
-                            </li>
-                        }
+        <symbol id="icon-tasks" viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="18" rx="2" />
+            <path d="m7 9 2 2 4-4M7 16l2 2 4-4M15 9h2M15 16h2" />
+        </symbol>
 
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Clientes"
-                                   asp-action="Index">Clientes</a>
-                            </li>
+        <symbol id="icon-box" viewBox="0 0 24 24">
+            <path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 4l10 6" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="CategoriasPrenda"
-                                   asp-action="Index">Categorías</a>
-                            </li>
+        <symbol id="icon-chart" viewBox="0 0 24 24">
+            <path d="M3 3v18h18M8 17v-5M13 17V7M18 17V4" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Prendas"
-                                   asp-action="Index">Prendas</a>
-                            </li>
+        <symbol id="icon-shield" viewBox="0 0 24 24">
+            <path d="m12 2 9 4v6c0 5-5 9-9 10-4-1-9-5-9-10V6z" />
+            <path d="m8 12 3 3 5-6" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Diseños"
-                                   asp-action="Index">Diseños</a>
-                            </li>
+        <symbol id="icon-menu" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M9 4v16" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Tallas"
-                                   asp-action="Index">Tallas</a>
-                            </li>
+        <symbol id="icon-chevron" viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Colores"
-                                   asp-action="Index">Colores</a>
-                            </li>
+        <symbol id="icon-logout" viewBox="0 0 24 24">
+            <path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Pedidos"
-                                   asp-action="Index">Pedidos</a>
-                            </li>
+        <symbol id="icon-login" viewBox="0 0 24 24">
+            <path d="M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Produccion"
-                                   asp-action="Index">Produccion</a>
-                            </li>
+        <symbol id="icon-scissors" viewBox="0 0 24 24">
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <path d="m8 8 13 13M8 16 21 3" />
+        </symbol>
 
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Produccion"
-                                   asp-action="Tareas">Tareas</a>
-                            </li>
+    </svg>
 
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="EtapasProduccion"
-                                   asp-action="Index">Etapas</a>
-                            </li>
+    <div class="y-app" id="yApp">
 
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Materiales"
-                                   asp-action="Index">Materiales</a>
-                            </li>
+        <div class="y-overlay"
+             id="yOverlay"
+             aria-hidden="true"></div>
 
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Proveedores"
-                                   asp-action="Index">Proveedores</a>
-                            </li>
+        <!-- MENÚ LATERAL -->
 
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Compras"
-                                   asp-action="Index">Compras</a>
-                            </li>
+        <aside class="y-sidebar" id="ySidebar">
 
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Inventario"
-                                   asp-action="Index">Inventario</a>
-                            </li>
+            <a class="y-brand"
+               asp-controller="Home"
+               asp-action="Index">
 
-                            @if (User.IsInRole("Administrador") ||
-                                 User.IsInRole("RecepcionVentas") ||
-                                 User.IsInRole("Produccion"))
-                            {
-                                <li class="nav-item dropdown">
+                <span class="y-brand-icon">
+                    <svg class="y-icon" aria-hidden="true">
+                        <use href="#icon-scissors"></use>
+                    </svg>
+                </span>
 
-                                    <a class="nav-link dropdown-toggle text-dark"
-                                       href="#"
-                                       id="menuReportes"
-                                       role="button"
-                                       data-bs-toggle="dropdown"
-                                       aria-expanded="false">
-                                        Reportes
-                                    </a>
+                <span class="y-brand-text">
+                    <strong>YARELY</strong>
+                    <small>Confecciones</small>
+                </span>
 
-                                    <ul class="dropdown-menu"
-                                        aria-labelledby="menuReportes">
+            </a>
 
-                                        @if (User.IsInRole("Administrador") ||
-                                             User.IsInRole("RecepcionVentas"))
-                                        {
-                                            <li>
-                                                <a class="dropdown-item"
-                                                   asp-controller="Reportes"
-                                                   asp-action="Pedidos">
-                                                    Reporte de pedidos
-                                                </a>
-                                            </li>
-                                        }
+            <nav class="y-navigation"
+                 aria-label="Navegación principal">
 
-                                        @if (User.IsInRole("Administrador") ||
-                                             User.IsInRole("Produccion"))
-                                        {
-                                            <li>
-                                                <a class="dropdown-item"
-                                                   asp-controller="Reportes"
-                                                   asp-action="Produccion">
-                                                    Reporte de producción
-                                                </a>
-                                            </li>
-                                        }
+                <div class="y-nav-group">
 
-                                        <li>
-                                            <a class="dropdown-item"
-                                               asp-controller="Reportes"
-                                               asp-action="Plazos">
-                                                Cumplimiento de plazos
-                                            </a>
-                                        </li>
+                    <div class="y-nav-label">General</div>
 
-                                        @if (User.IsInRole("Administrador") ||
-                                             User.IsInRole("Produccion"))
-                                        {
-                                            <li>
-                                                <a class="dropdown-item"
-                                                   asp-controller="Reportes"
-                                                   asp-action="Materiales">
-                                                    Reporte de materiales
-                                                </a>
-                                            </li>
+                    <a class="y-nav-link @Activo("Home", "Index")"
+                       asp-controller="Home"
+                       asp-action="Index">
 
-                                            <li>
-                                                <a class="dropdown-item"
-                                                   asp-controller="Reportes"
-                                                   asp-action="Inventario">
-                                                    Reporte de inventario
-                                                </a>
-                                            </li>
+                        <svg class="y-icon" aria-hidden="true">
+                            <use href="#icon-home"></use>
+                        </svg>
 
-                                            <li>
-                                                <a class="dropdown-item"
-                                                   asp-controller="Reportes"
-                                                   asp-action="Compras">
-                                                    Reporte de compras
-                                                </a>
-                                            </li>
-                                        }
+                        <span>Inicio</span>
 
-                                        @if (User.IsInRole("Administrador") ||
-                                             User.IsInRole("RecepcionVentas"))
-                                        {
-                                            <li>
-                                                <a class="dropdown-item"
-                                                   asp-controller="Reportes"
-                                                   asp-action="Pagos">
-                                                    Reporte de pagos
-                                                </a>
-                                            </li>
-                                        }
-
-                                    </ul>
-
-                                </li>
-                            }
-                        }
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Privacidad
-                            </a>
-                        </li>
-
-                    </ul>
-
-                    <ul class="navbar-nav align-items-sm-center">
-
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <span class="nav-link text-dark">
-                                    Hola, @(User.FindFirst(ClaimTypes.GivenName)?.Value
-                                                                                ?? User.Identity.Name)
-                                </span>
-                            </li>
-
-                            <li class="nav-item">
-                                <form asp-controller="Acceso"
-                                      asp-action="Logout"
-                                      method="post"
-                                      class="d-inline">
-
-                                    <button type="submit"
-                                            class="btn btn-outline-danger btn-sm">
-                                        Cerrar sesión
-                                    </button>
-
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="btn btn-outline-primary btn-sm"
-                                   asp-controller="Acceso"
-                                   asp-action="Login">
-                                    Iniciar sesión
-                                </a>
-                            </li>
-                        }
-
-                    </ul>
+                    </a>
 
                 </div>
-            </div>
-        </nav>
-    </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+                @if (autenticado)
+                {
+                    <div class="y-nav-group">
+
+                        <div class="y-nav-label">
+                            Gestión comercial
+                        </div>
+
+                        <a class="y-nav-link @Activo("Clientes")"
+                           asp-controller="Clientes"
+                           asp-action="Index">
+
+                            <svg class="y-icon" aria-hidden="true">
+                                <use href="#icon-users"></use>
+                            </svg>
+
+                            <span>Clientes</span>
+
+                        </a>
+
+                        @if (puedeVerPedidos)
+                        {
+                            <a class="y-nav-link @Activo("Pedidos")"
+                               asp-controller="Pedidos"
+                               asp-action="Index">
+
+                                <svg class="y-icon" aria-hidden="true">
+                                    <use href="#icon-orders"></use>
+                                </svg>
+
+                                <span>Pedidos</span>
+
+                            </a>
+                        }
+
+                    </div>
+
+                    <div class="y-nav-group">
+
+                        <div class="y-nav-label">Operaciones</div>
+
+                        <!-- CATÁLOGOS -->
+
+                        <details class="y-nav-details"
+                                 open="@GrupoActivo("CategoriasPrenda", "Prendas", "Diseños", "Tallas", "Colores")">
+
+                            <summary class="y-nav-link">
+
+                                <svg class="y-icon" aria-hidden="true">
+                                    <use href="#icon-shirt"></use>
+                                </svg>
+
+                                <span>Catálogos</span>
+
+                                <svg class="y-chevron" aria-hidden="true">
+                                    <use href="#icon-chevron"></use>
+                                </svg>
+
+                            </summary>
+
+                            <div class="y-submenu">
+
+                                <a class="y-sub-link @Activo("CategoriasPrenda")"
+                                   asp-controller="CategoriasPrenda"
+                                   asp-action="Index">Categorías</a>
+
+                                <a class="y-sub-link @Activo("Prendas")"
+                                   asp-controller="Prendas"
+                                   asp-action="Index">Prendas</a>
+
+                                <a class="y-sub-link @Activo("Diseños")"
+                                   asp-controller="Diseños"
+                                   asp-action="Index">Diseños</a>
+
+                                <a class="y-sub-link @Activo("Tallas")"
+                                   asp-controller="Tallas"
+                                   asp-action="Index">Tallas</a>
+
+                                <a class="y-sub-link @Activo("Colores")"
+                                   asp-controller="Colores"
+                                   asp-action="Index">Colores</a>
+
+                            </div>
+
+                        </details>
+
+                        <!-- PRODUCCIÓN -->
+
+                        @if (!esOperario)
+                        {
+                            <details class="y-nav-details"
+                                     open="@(GrupoActivo("EtapasProduccion") || (GrupoActivo("Produccion") && accionActual != "Tareas"))">
+
+                                <summary class="y-nav-link">
+
+                                    <svg class="y-icon" aria-hidden="true">
+                                        <use href="#icon-factory"></use>
+                                    </svg>
+
+                                    <span>Producción</span>
+
+                                    <svg class="y-chevron" aria-hidden="true">
+                                        <use href="#icon-chevron"></use>
+                                    </svg>
+
+                                </summary>
+
+                                <div class="y-submenu">
+
+                                    <a class="y-sub-link @Activo("Produccion", "Index")"
+                                       asp-controller="Produccion"
+                                       asp-action="Index">
+                                        Órdenes de producción
+                                    </a>
+
+                                    <a class="y-sub-link @Activo("EtapasProduccion")"
+                                       asp-controller="EtapasProduccion"
+                                       asp-action="Index">
+                                        Etapas de producción
+                                    </a>
+
+                                </div>
+
+                            </details>
+                        }
+
+                        <!-- TAREAS -->
+
+                        <a class="y-nav-link @Activo("Produccion", "Tareas")"
+                           asp-controller="Produccion"
+                           asp-action="Tareas">
+
+                            <svg class="y-icon" aria-hidden="true">
+                                <use href="#icon-tasks"></use>
+                            </svg>
+
+                            <span>Tareas</span>
+
+                        </a>
+
+                        <!-- ALMACÉN -->
+
+                        <details class="y-nav-details"
+                                 open="@GrupoActivo("Materiales", "Proveedores", "Compras", "Inventario")">
+
+                            <summary class="y-nav-link">
+
+                                <svg class="y-icon" aria-hidden="true">
+                                    <use href="#icon-box"></use>
+                                </svg>
+
+                                <span>Almacén</span>
+
+                                <svg class="y-chevron" aria-hidden="true">
+                                    <use href="#icon-chevron"></use>
+                                </svg>
+
+                            </summary>
+
+                            <div class="y-submenu">
+
+                                <a class="y-sub-link @Activo("Materiales")"
+                                   asp-controller="Materiales"
+                                   asp-action="Index">Materiales</a>
+
+                                <a class="y-sub-link @Activo("Proveedores")"
+                                   asp-controller="Proveedores"
+                                   asp-action="Index">Proveedores</a>
+
+                                <a class="y-sub-link @Activo("Compras")"
+                                   asp-controller="Compras"
+                                   asp-action="Index">Compras</a>
+
+                                <a class="y-sub-link @Activo("Inventario")"
+                                   asp-controller="Inventario"
+                                   asp-action="Index">Inventario</a>
+
+                            </div>
+
+                        </details>
+
+                    </div>
+
+                    <!-- REPORTES -->
+
+                    @if (puedeVerReportes)
+                    {
+                        <div class="y-nav-group">
+
+                            <div class="y-nav-label">Análisis</div>
+
+                            <details class="y-nav-details"
+                                     open="@GrupoActivo("Reportes")">
+
+                                <summary class="y-nav-link">
+
+                                    <svg class="y-icon" aria-hidden="true">
+                                        <use href="#icon-chart"></use>
+                                    </svg>
+
+                                    <span>Reportes</span>
+
+                                    <svg class="y-chevron" aria-hidden="true">
+                                        <use href="#icon-chevron"></use>
+                                    </svg>
+
+                                </summary>
+
+                                <div class="y-submenu">
+
+                                    @if (esAdministrador || esRecepcion)
+                                    {
+                                        <a class="y-sub-link @Activo("Reportes", "Pedidos")"
+                                           asp-controller="Reportes"
+                                           asp-action="Pedidos">
+                                            Reporte de pedidos
+                                        </a>
+                                    }
+
+                                    @if (esAdministrador || esProduccion)
+                                    {
+                                        <a class="y-sub-link @Activo("Reportes", "Produccion")"
+                                           asp-controller="Reportes"
+                                           asp-action="Produccion">
+                                            Reporte de producción
+                                        </a>
+                                    }
+
+                                    <a class="y-sub-link @Activo("Reportes", "Plazos")"
+                                       asp-controller="Reportes"
+                                       asp-action="Plazos">
+                                        Cumplimiento de plazos
+                                    </a>
+
+                                    @if (esAdministrador || esProduccion)
+                                    {
+                                        <a class="y-sub-link @Activo("Reportes", "Materiales")"
+                                           asp-controller="Reportes"
+                                           asp-action="Materiales">
+                                            Reporte de materiales
+                                        </a>
+
+                                        <a class="y-sub-link @Activo("Reportes", "Inventario")"
+                                           asp-controller="Reportes"
+                                           asp-action="Inventario">
+                                            Reporte de inventario
+                                        </a>
+
+                                        <a class="y-sub-link @Activo("Reportes", "Compras")"
+                                           asp-controller="Reportes"
+                                           asp-action="Compras">
+                                            Reporte de compras
+                                        </a>
+                                    }
+
+                                    @if (esAdministrador || esRecepcion)
+                                    {
+                                        <a class="y-sub-link @Activo("Reportes", "Pagos")"
+                                           asp-controller="Reportes"
+                                           asp-action="Pagos">
+                                            Reporte de pagos
+                                        </a>
+                                    }
+
+                                </div>
+
+                            </details>
+
+                        </div>
+                    }
+
+                    <!-- ADMINISTRACIÓN -->
+
+                    @if (esAdministrador)
+                    {
+                        <div class="y-nav-group">
+
+                            <div class="y-nav-label">
+                                Administración
+                            </div>
+
+                            <a class="y-nav-link @Activo("Usuarios")"
+                               asp-controller="Usuarios"
+                               asp-action="Index">
+
+                                <svg class="y-icon" aria-hidden="true">
+                                    <use href="#icon-users"></use>
+                                </svg>
+
+                                <span>Usuarios</span>
+
+                            </a>
+
+                            <a class="y-nav-link @Activo("Bitacora")"
+                               asp-controller="Bitacora"
+                               asp-action="Index">
+
+                                <svg class="y-icon" aria-hidden="true">
+                                    <use href="#icon-shield"></use>
+                                </svg>
+
+                                <span>Bitácora</span>
+
+                            </a>
+
+                        </div>
+                    }
+                }
+
+            </nav>
+
+            <!-- PIE DEL MENÚ -->
+
+            <div class="y-sidebar-footer">
+
+                @if (autenticado)
+                {
+                    <form asp-controller="Acceso"
+                          asp-action="Logout"
+                          method="post">
+
+                        <button type="submit"
+                                class="y-nav-link y-logout">
+
+                            <svg class="y-icon" aria-hidden="true">
+                                <use href="#icon-logout"></use>
+                            </svg>
+
+                            <span>Cerrar sesión</span>
+
+                        </button>
+
+                    </form>
+                }
+                else
+                {
+                    <a class="y-nav-link"
+                       asp-controller="Acceso"
+                       asp-action="Login">
+
+                        <svg class="y-icon" aria-hidden="true">
+                            <use href="#icon-login"></use>
+                        </svg>
+
+                        <span>Iniciar sesión</span>
+
+                    </a>
+                }
+
+                <div class="y-version">
+                    Confecciones Yarely · MVP 1
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- ÁREA PRINCIPAL -->
+
+        <div class="y-workspace">
+
+            <!-- BARRA SUPERIOR -->
+
+            <header class="y-topbar">
+
+                <div class="y-topbar-left">
+
+                    <button type="button"
+                            class="y-menu-button"
+                            id="yMenuButton"
+                            aria-label="Alternar menú"
+                            aria-controls="ySidebar"
+                            aria-expanded="true">
+
+                        <svg class="y-icon" aria-hidden="true">
+                            <use href="#icon-menu"></use>
+                        </svg>
+
+                    </button>
+
+                    <div class="y-breadcrumb">
+
+                        <span>Confecciones Yarely</span>
+
+                        <span class="y-breadcrumb-divider">/</span>
+
+                        <strong>@(ViewData["Title"] ?? "Inicio")</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="y-topbar-right">
+
+                    @if (autenticado)
+                    {
+                        <div class="y-user-avatar">
+                            @iniciales
+                        </div>
+
+                        <div class="y-user-info">
+
+                            <strong>@nombreUsuario</strong>
+
+                            <small>@rolUsuario</small>
+
+                        </div>
+                    }
+
+                </div>
+
+            </header>
+
+            <!-- CONTENIDO DE LAS VISTAS -->
+
+            <main class="y-content" role="main">
+
+                @RenderBody()
+
+            </main>
+
+            <!-- PIE DE PÁGINA -->
+
+            <footer class="y-footer">
+
+                <span>
+                    &copy; @DateTime.Now.Year - Confecciones Yarely
+                </span>
+
+                <a asp-controller="Home"
+                   asp-action="Privacy">
+                    Privacidad
+                </a>
+
+            </footer>
+
+        </div>
+
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; @DateTime.Now.Year - Confecciones Yarely -
-            <a asp-area=""
-               asp-controller="Home"
-               asp-action="Privacy">
-                Privacidad
-            </a>
-        </div>
-    </footer>
-
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

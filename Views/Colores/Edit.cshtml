@@ -4,37 +4,33 @@
     ViewData["Title"] = "Editar color";
 }
 
-<div class="container py-4">
-    <h2 class="mb-3">Editar color</h2>
-
-    <form asp-action="Edit" method="post" class="row g-3">
+<div class="y-form-page">
+    <div class="y-page-header">
+        <div>
+            <div class="y-eyebrow">Catálogos</div>
+            <h1 class="y-page-title">Editar color</h1>
+            <p class="y-page-description">Actualiza la información del elemento seleccionado.</p>
+        </div>
+        <div class="y-page-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary y-form-back"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg> Volver</a>
+        </div>
+    </div>
+    <form asp-action="Edit" method="post">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="Id" />
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-        <div class="col-md-6">
-            <label asp-for="Nombre" class="form-label"></label>
-            <input asp-for="Nombre" class="form-control" />
-            <span asp-validation-for="Nombre" class="text-danger"></span>
-        </div>
-
-        <div class="col-md-6">
-            <label asp-for="CodigoHex" class="form-label">Código HEX</label>
-            <input asp-for="CodigoHex" class="form-control" />
-            <span asp-validation-for="CodigoHex" class="text-danger"></span>
-        </div>
-
-        <div class="col-12">
-            <div class="form-check">
-                <input asp-for="Activo" class="form-check-input" />
-                <label asp-for="Activo" class="form-check-label"></label>
+        <section class="y-form-card">
+            <div class="y-form-card-header">
+                <div class="y-form-card-icon"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4c0-4-5-6-9-6Z" /></svg></div>
+                <div><h2>Información de color</h2><p>Datos generales del catálogo.</p></div>
             </div>
-        </div>
-
-        <div class="col-12">
-            <button type="submit" class="btn btn-dark">Guardar cambios</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
-        </div>
+            <div class="y-form-body">
+                <partial name="_Form" model="Model" />
+            </div>
+            <div class="y-form-footer">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2ZM7 3v7h10V3M7 21v-7h10v7" /></svg> Guardar cambios</button>
+            </div>
+        </section>
     </form>
 </div>
 

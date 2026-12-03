@@ -1,71 +1,301 @@
 ﻿@model IEnumerable<ConfeccionesYarely.Models.Material>
 
-<h1>Materiales</h1>
+@{
+    ViewData["Title"] = "Materiales";
 
-<a asp-action="Crear"
-   class="btn btn-primary">
-    Nuevo material
-</a>
+    var materiales = Model.ToList();
 
-<form method="get" class="mt-3 mb-3">
-    <input name="buscar"
-           placeholder="Buscar material..."
-           class="form-control" />
+    var cantidad = materiales.Count == 1
+        ? "1 registro"
+        : $"{materiales.Count} registros";
+}
 
-    <button class="btn btn-secondary mt-2">
-        Buscar
-    </button>
-</form>
+<div class="y-list-page">
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Código</th>
-            <th>Material</th>
-            <th>Unidad</th>
-            <th>Stock</th>
-            <th>Stock mínimo</th>
-            <th>Costo</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
+    <!-- ENCABEZADO -->
 
-    <tbody>
-    @foreach (var m in Model)
-    {
-        <tr>
-            <td>@m.Codigo</td>
-            <td>@m.Nombre</td>
-            <td>@m.UnidadMedida</td>
-            <td>@m.StockActual</td>
-            <td>@m.StockMinimo</td>
-            <td>@m.CostoUnitario</td>
-            <td>@(m.Activo ? "Activo" : "Inactivo")</td>
+    <div class="y-page-header">
 
-            <td>
-                <a asp-action="Editar"
-                   asp-route-id="@m.Id"
-                   class="btn btn-warning btn-sm">
-                    Editar
+        <div>
+
+            <div class="y-eyebrow">Almacén</div>
+
+            <h1 class="y-page-title">Materiales</h1>
+
+            <p class="y-page-description">
+                Administra los materiales, costos y existencias
+                utilizados en la producción textil.
+            </p>
+
+        </div>
+
+        <div class="y-page-actions">
+
+            <a asp-action="Crear"
+               class="btn btn-primary">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+
+                Nuevo material
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTROS -->
+
+    <div class="y-filter-card">
+
+        <form method="get"
+              class="y-filter-form">
+
+            <div class="y-search-field">
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m16 16 5 5" />
+
+                </svg>
+
+                <input name="buscar"
+                       value="@(Context.Request.Query["buscar"].ToString())"
+                       placeholder="Buscar material..."
+                       aria-label="Buscar material"
+                       class="form-control" />
+
+            </div>
+
+            <div class="y-filter-actions">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Buscar
+
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Limpiar
+
                 </a>
 
-                @if (m.Activo)
-                {
-                    <form asp-action="Desactivar"
-                          asp-route-id="@m.Id"
-                          method="post"
-                          style="display:inline">
+            </div>
 
-                        @Html.AntiForgeryToken()
+        </form>
 
-                        <button class="btn btn-danger btn-sm">
-                            Desactivar
-                        </button>
-                    </form>
-                }
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+    </div>
+
+
+    <!-- LISTADO -->
+
+    <section class="y-table-card">
+
+        <div class="y-table-heading">
+
+            <h2>Listado de materiales</h2>
+
+            <span class="y-record-count">
+                @cantidad
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle y-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Código</th>
+                        <th>Material</th>
+                        <th>Unidad</th>
+                        <th class="text-end">Stock</th>
+                        <th class="text-end">Stock mínimo</th>
+                        <th class="text-end">Costo unitario</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!materiales.Any())
+                    {
+                        <tr>
+
+                            <td colspan="8">
+
+                                <div class="y-empty-state">
+
+                                    <div class="y-empty-icon">
+
+                                        <svg viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <use href="#icon-box"></use>
+
+                                        </svg>
+
+                                    </div>
+
+                                    <strong>
+                                        No se encontraron materiales
+                                    </strong>
+
+                                    <p>
+                                        No hay materiales que coincidan
+                                        con la búsqueda.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var m in materiales)
+                        {
+                            <tr>
+
+                                <td class="y-table-id">
+                                    @m.Codigo
+                                </td>
+
+                                <td class="y-table-primary">
+                                    @m.Nombre
+                                </td>
+
+                                <td class="y-table-secondary">
+                                    @m.UnidadMedida
+                                </td>
+
+                                <td class="text-end y-table-money">
+
+                                    <span class="@(m.StockActual <= m.StockMinimo
+                                          ? "text-danger fw-semibold"
+                                          : "text-success fw-semibold")">
+
+                                        @m.StockActual.ToString("0.##")
+
+                                    </span>
+
+                                </td>
+
+                                <td class="text-end y-table-money y-table-secondary">
+
+                                    @m.StockMinimo.ToString("0.##")
+
+                                </td>
+
+                                <td class="text-end y-table-money">
+
+                                    S/ @m.CostoUnitario.ToString("0.00")
+
+                                </td>
+
+                                <td>
+
+                                    @if (m.Activo)
+                                    {
+                                        <span class="y-status y-status-success">
+                                            Activo
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="y-status y-status-neutral">
+                                            Inactivo
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <div class="y-table-actions">
+
+                                        <a asp-action="Editar"
+                                           asp-route-id="@m.Id"
+                                           class="y-table-action y-table-action-edit">
+
+                                            <svg class="y-action-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="m14 5 5 5M4 20l4-1 12-12-4-4L4 15Z" />
+
+                                            </svg>
+
+                                            Editar
+
+                                        </a>
+
+                                        @if (m.Activo)
+                                        {
+                                            <form asp-action="Desactivar"
+                                                  asp-route-id="@m.Id"
+                                                  method="post"
+                                                  class="m-0">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="y-table-action y-table-action-delete">
+
+                                                    <svg class="y-action-icon"
+                                                         viewBox="0 0 24 24"
+                                                         aria-hidden="true">
+
+                                                        <circle cx="12"
+                                                                cy="12"
+                                                                r="9" />
+
+                                                        <path d="M6 6l12 12" />
+
+                                                    </svg>
+
+                                                    Desactivar
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="y-table-footer">
+
+            Mostrando @cantidad.
+
+        </div>
+
+    </section>
+
+</div>

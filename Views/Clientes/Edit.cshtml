@@ -4,50 +4,127 @@
     ViewData["Title"] = "Editar cliente";
 }
 
-<div class="container py-4">
-    <h2 class="mb-3">Editar cliente</h2>
+<div class="y-form-page">
 
-    <form asp-action="Edit" method="post" class="row g-3">
-        @Html.AntiForgeryToken()
-        <input type="hidden" asp-for="Id" />
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <!-- ENCABEZADO -->
 
-        <div class="col-md-4">
-            <label asp-for="Tipo" class="form-label"></label>
-            <input asp-for="Tipo" class="form-control" />
-            <span asp-validation-for="Tipo" class="text-danger"></span>
-        </div>
+    <div class="y-page-header">
 
-        <div class="col-md-8">
-            <label asp-for="Nombre" class="form-label"></label>
-            <input asp-for="Nombre" class="form-control" />
-            <span asp-validation-for="Nombre" class="text-danger"></span>
-        </div>
+        <div>
 
-        <div class="col-md-6">
-            <label asp-for="Documento" class="form-label"></label>
-            <input asp-for="Documento" class="form-control" />
-            <span asp-validation-for="Documento" class="text-danger"></span>
-        </div>
-
-        <div class="col-md-6">
-            <label asp-for="Contacto" class="form-label"></label>
-            <input asp-for="Contacto" class="form-control" />
-            <span asp-validation-for="Contacto" class="text-danger"></span>
-        </div>
-
-        <div class="col-12">
-            <div class="form-check">
-                <input asp-for="Activo" class="form-check-input" />
-                <label asp-for="Activo" class="form-check-label"></label>
+            <div class="y-eyebrow">
+                Gestión comercial / Clientes
             </div>
+
+            <h1 class="y-page-title">
+                Editar cliente
+            </h1>
+
+            <p class="y-page-description">
+                Actualiza la información del cliente seleccionado.
+            </p>
+
         </div>
 
-        <div class="col-12">
-            <button type="submit" class="btn btn-dark">Guardar cambios</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+        <div class="y-page-actions">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary y-form-back">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M19 12H5m7-7-7 7 7 7" />
+
+                </svg>
+
+                Volver
+
+            </a>
+
         </div>
+
+    </div>
+
+
+    <!-- FORMULARIO -->
+
+    <form asp-action="Edit" method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <section class="y-form-card">
+
+            <div class="y-form-card-header">
+
+                <div class="y-form-card-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="m14 5 5 5
+                        M4 20l4-1 12-12
+                        -4-4L4 15Z" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2>Información del cliente</h2>
+
+                    <p>Modifica los datos generales y de contacto.</p>
+
+                </div>
+
+            </div>
+
+
+            <div class="y-form-body">
+
+                <partial name="_Form" model="Model" />
+
+            </div>
+
+
+            <div class="y-form-footer">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <svg class="y-action-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5
+                        a2 2 0 0 1 2-2h12l4 4v12
+                        a2 2 0 0 1-2 2Z" />
+
+                        <path d="M7 3v7h10V3M7 21v-7h10v7" />
+
+                    </svg>
+
+                    Guardar cambios
+
+                </button>
+
+            </div>
+
+        </section>
+
     </form>
+
 </div>
 
 @section Scripts {

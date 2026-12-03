@@ -1,47 +1,46 @@
 ﻿@model ConfeccionesYarely.Models.EtapaProduccion
 
-<h1>Crear etapa</h1>
+@{
+    ViewData["Title"] = "Nueva etapa de producción";
+}
 
-<form asp-action="Crear" method="post">
-
-    <div asp-validation-summary="All"
-         class="text-danger"></div>
-
-    <div class="mb-3">
-        <label asp-for="Nombre"></label>
-        <input asp-for="Nombre"
-               class="form-control" />
-        <span asp-validation-for="Nombre"
-              class="text-danger"></span>
+<div class="y-form-page">
+    <div class="y-page-header">
+        <div>
+            <div class="y-eyebrow">Operaciones / Producción</div>
+            <h1 class="y-page-title">Nueva etapa de producción</h1>
+            <p class="y-page-description">Registra una etapa del proceso de confección.</p>
+        </div>
+        <div class="y-page-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary y-form-back">
+                <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg>
+                Volver
+            </a>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Descripcion"></label>
-        <textarea asp-for="Descripcion"
-                  class="form-control"></textarea>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Orden"></label>
-        <input asp-for="Orden"
-               class="form-control" />
-        <span asp-validation-for="Orden"
-              class="text-danger"></span>
-    </div>
-
-    <div class="form-check">
-        <input asp-for="Activa"
-               class="form-check-input" />
-        <label asp-for="Activa"
-               class="form-check-label"></label>
-    </div>
-
-    <button class="btn btn-success mt-3">
-        Guardar
-    </button>
-
-    <a asp-action="Index"
-       class="btn btn-secondary mt-3">
-        Cancelar
-    </a>
-</form>
+    <form asp-action="Crear" method="post">
+        @Html.AntiForgeryToken()
+        
+        <section class="y-form-card">
+            <div class="y-form-card-header">
+                <div class="y-form-card-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5" /></svg>
+                </div>
+                <div>
+                    <h2>Información de la etapa</h2>
+                    <p>Registra una etapa del proceso de confección.</p>
+                </div>
+            </div>
+            <div class="y-form-body">
+                <partial name="_Form" model="Model" />
+            </div>
+            <div class="y-form-footer">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z" /><path d="M7 3v7h10V3M7 21v-7h10v7" /></svg>
+                    Guardar
+                </button>
+            </div>
+        </section>
+    </form>
+</div>

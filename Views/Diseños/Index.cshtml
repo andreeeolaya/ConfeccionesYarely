@@ -2,87 +2,267 @@
 
 @{
     ViewData["Title"] = "Diseños";
+
+    var diseños = Model.ToList();
+
+    var cantidad = diseños.Count == 1
+        ? "1 registro"
+        : $"{diseños.Count} registros";
 }
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">Diseños</h2>
-        <a asp-action="Create" class="btn btn-dark">Nuevo diseño</a>
+<div class="y-list-page">
+
+    <div class="y-page-header">
+
+        <div>
+
+            <div class="y-eyebrow">Catálogos</div>
+
+            <h1 class="y-page-title">Diseños</h1>
+
+            <p class="y-page-description">
+                Administra los diseños textiles, sus referencias y aprobaciones.
+            </p>
+
+        </div>
+
+        <div class="y-page-actions">
+
+            <a asp-action="Create" class="btn btn-primary">
+
+                <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+
+                Nuevo diseño
+
+            </a>
+
+        </div>
+
     </div>
 
-    <form method="get" asp-action="Index" class="row g-2 mb-3">
-        <div class="col-md-6">
-            <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar por nombre, referencia o descripción..." />
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-outline-dark">Buscar</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
-        </div>
-    </form>
+    <div class="y-filter-card">
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Nombre</th>
-                    <th>Referencia</th>
-                    <th>Aprobación</th>
-                    <th>Fecha aprobación</th>
-                    <th>Estado</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (!Model.Any())
-                {
+        <form method="get" asp-action="Index" class="y-filter-form">
+
+            <div class="y-search-field">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m16 16 5 5" />
+                </svg>
+
+                <input type="text"
+                       name="buscar"
+                       value="@ViewBag.Buscar"
+                       class="form-control"
+                       aria-label="Buscar diseños"
+                       placeholder="Buscar por nombre, referencia o descripción..." />
+
+            </div>
+
+            <div class="y-filter-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    Buscar
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Limpiar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <section class="y-table-card">
+
+        <div class="y-table-heading">
+
+            <h2>Listado de diseños</h2>
+
+            <span class="y-record-count">@cantidad</span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle y-table">
+
+                <thead>
+
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-3">No hay diseños registrados.</td>
+                        <th>Nombre</th>
+                        <th>Referencia</th>
+                        <th>Aprobación</th>
+                        <th>Fecha aprobación</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
-                }
-                else
-                {
-                    @foreach (var item in Model)
+
+                </thead>
+
+                <tbody>
+
+                    @if (!diseños.Any())
                     {
                         <tr>
-                            <td>@item.Nombre</td>
-                            <td>@(item.Referencia ?? "-")</td>
-                            <td>
-                                @if (item.Aprobado)
-                                {
-                                    <span class="badge bg-success">Aprobado</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-warning text-dark">Pendiente</span>
-                                }
+
+                            <td colspan="6">
+
+                                <div class="y-empty-state">
+
+                                    <div class="y-empty-icon">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <use href="#icon-shirt"></use>
+                                        </svg>
+                                    </div>
+
+                                    <strong>No se encontraron diseños</strong>
+
+                                    <p>No hay diseños que coincidan con la búsqueda.</p>
+
+                                </div>
+
                             </td>
-                            <td>@(item.FechaAprobacion?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</td>
-                            <td>
-                                @if (item.Activo)
-                                {
-                                    <span class="badge bg-dark">Activo</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">Inactivo</span>
-                                }
-                            </td>
-                            <td class="text-end">
-                                @if (!item.Aprobado)
-                                {
-                                    <form asp-action="Aprobar" asp-route-id="@item.Id" method="post" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-success">Aprobar</button>
-                                    </form>
-                                }
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detalle</a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-dark">Editar</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
-                            </td>
+
                         </tr>
                     }
-                }
-            </tbody>
-        </table>
-    </div>
+                    else
+                    {
+                        @foreach (var item in diseños)
+                        {
+                            <tr>
+
+                                <td class="y-table-primary">
+                                    @item.Nombre
+                                </td>
+
+                                <td class="y-table-secondary">
+                                    @(item.Referencia ?? "-")
+                                </td>
+
+                                <td>
+                                    @if (item.Aprobado)
+                                    {
+                                        <span class="y-status y-status-success">
+                                            Aprobado
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="y-status y-status-warning">
+                                            Pendiente
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="y-table-date y-table-secondary">
+                                    @(item.FechaAprobacion?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")
+                                </td>
+
+                                <td>
+
+                                    @if (item.Activo)
+                                    {
+                                        <span class="y-status y-status-success">
+                                            Activo
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="y-status y-status-neutral">
+                                            Inactivo
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <div class="y-table-actions">
+
+                                        @if (!item.Aprobado)
+                                        {
+                                            <form asp-action="Aprobar"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline m-0">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="btn btn-success btn-sm">
+
+                                                    <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path d="m5 12 4 4L19 6" />
+                                                    </svg>
+
+                                                    Aprobar
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="y-table-action">
+
+                                            <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
+
+                                            Detalle
+
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="y-table-action y-table-action-edit">
+
+                                            <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="m14 5 5 5M4 20l4-1 12-12-4-4L4 15Z" />
+                                            </svg>
+
+                                            Editar
+
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="y-table-action y-table-action-delete">
+
+                                            <svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                                            </svg>
+
+                                            Eliminar
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="y-table-footer">
+            Mostrando @cantidad.
+        </div>
+
+    </section>
+
 </div>

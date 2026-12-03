@@ -1,0 +1,47 @@
+@model ConfeccionesYarely.Models.Diseño
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-4">
+    <div class="col-md-6">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Referencia" class="form-label"></label>
+        <input asp-for="Referencia" class="form-control" placeholder="Código, boceto o ruta de referencia" />
+        <span asp-validation-for="Referencia" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Descripcion" class="form-label">Descripción</label>
+        <input asp-for="Descripcion" class="form-control" />
+        <span asp-validation-for="Descripcion" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <div class="y-form-switch-card">
+            <div>
+                <label asp-for="Aprobado" class="form-check-label">Diseño aprobado</label>
+                <p>Indica si el diseño cuenta con aprobación.</p>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="Aprobado" class="form-check-input" role="switch" />
+            </div>
+        </div>
+        <span asp-validation-for="Aprobado" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <div class="y-form-switch-card">
+            <div>
+                <label asp-for="Activo" class="form-check-label">Registro activo</label>
+                <p>Estado de disponibilidad del registro.</p>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="Activo" class="form-check-input" role="switch" />
+            </div>
+        </div>
+    </div>
+</div>

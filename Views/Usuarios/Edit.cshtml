@@ -4,63 +4,52 @@
     ViewData["Title"] = "Editar usuario";
 }
 
-<h1>Editar usuario</h1>
-
-<hr />
-
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Edit"
-              asp-route-id="@Model.IdUsuario"
-              method="post">
-
-            <div asp-validation-summary="ModelOnly"
-                 class="text-danger"></div>
-
-            <input type="hidden" asp-for="IdUsuario" />
-
-            <partial name="_Form" model="Model" />
-
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password"
-                       class="form-control"
-                       autocomplete="new-password" />
-                <span asp-validation-for="Password"
-                      class="text-danger"></span>
-
-                <div class="form-text">
-                    Deje este campo vacío para conservar
-                    la contraseña actual.
+<div class="y-form-page">
+    <div class="y-page-header">
+        <div>
+            <div class="y-eyebrow">Administración / Usuarios</div>
+            <h1 class="y-page-title">Editar usuario</h1>
+            <p class="y-page-description">Actualiza los datos y permisos del usuario.</p>
+        </div>
+        <div class="y-page-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary y-form-back"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg> Volver</a>
+        </div>
+    </div>
+    <form asp-action="Edit" asp-route-id="@Model.IdUsuario" method="post">
+        <input type="hidden" asp-for="IdUsuario" />
+        <section class="y-form-card">
+            <div class="y-form-card-header">
+                <div class="y-form-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2" /></svg></div>
+                <div><h2>Información de la cuenta</h2><p>Datos personales, rol y credenciales de acceso.</p></div>
+            </div>
+            <div class="y-form-body">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <partial name="_Form" model="Model" />
+                <div class="row g-4 mt-1">
+                    <div class="col-12">
+                        <h3 class="h6 mb-0">Credenciales de acceso</h3>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Password" class="form-label">Contraseña</label>
+                        <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                        <div class="form-text">Deje este campo vacío para conservar la contraseña actual.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ConfirmarPassword" class="form-label">Confirmar contraseña</label>
+                        <input asp-for="ConfirmarPassword" type="password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmarPassword" class="text-danger"></span>
+                    </div>
                 </div>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="ConfirmarPassword"
-                       class="form-label"></label>
-                <input asp-for="ConfirmarPassword"
-                       class="form-control"
-                       autocomplete="new-password" />
-                <span asp-validation-for="ConfirmarPassword"
-                      class="text-danger"></span>
+            <div class="y-form-footer">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z" /><path d="M7 3v7h10V3M7 21v-7h10v7" /></svg> Guardar cambios</button>
             </div>
-
-            <div class="mb-3">
-                <button type="submit" class="btn btn-primary">
-                    Guardar cambios
-                </button>
-
-                <a asp-action="Index" class="btn btn-secondary">
-                    Volver
-                </a>
-            </div>
-
-        </form>
-    </div>
+        </section>
+    </form>
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

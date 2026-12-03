@@ -4,50 +4,32 @@
     ViewData["Title"] = "Nuevo diseño";
 }
 
-<div class="container py-4">
-    <h2 class="mb-3">Nuevo diseño</h2>
-
-    <form asp-action="Create" method="post" class="row g-3">
+<div class="y-form-page">
+    <div class="y-page-header">
+        <div>
+            <div class="y-eyebrow">Catálogos</div>
+            <h1 class="y-page-title">Nuevo diseño</h1>
+            <p class="y-page-description">Completa la información para registrar este elemento del catálogo.</p>
+        </div>
+        <div class="y-page-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary y-form-back"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg> Volver</a>
+        </div>
+    </div>
+    <form asp-action="Create" method="post">
         @Html.AntiForgeryToken()
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-
-        <div class="col-md-6">
-            <label asp-for="Nombre" class="form-label"></label>
-            <input asp-for="Nombre" class="form-control" />
-            <span asp-validation-for="Nombre" class="text-danger"></span>
-        </div>
-
-        <div class="col-md-6">
-            <label asp-for="Referencia" class="form-label"></label>
-            <input asp-for="Referencia" class="form-control" placeholder="Código, boceto o ruta de referencia" />
-            <span asp-validation-for="Referencia" class="text-danger"></span>
-        </div>
-
-        <div class="col-12">
-            <label asp-for="Descripcion" class="form-label"></label>
-            <input asp-for="Descripcion" class="form-control" />
-            <span asp-validation-for="Descripcion" class="text-danger"></span>
-        </div>
-
-        <div class="col-md-6">
-            <div class="form-check">
-                <input asp-for="Aprobado" class="form-check-input" />
-                <label asp-for="Aprobado" class="form-check-label"></label>
+        <section class="y-form-card">
+            <div class="y-form-card-header">
+                <div class="y-form-card-icon"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 12-12-4-4L4 15Z" /></svg></div>
+                <div><h2>Información de diseño</h2><p>Datos generales del catálogo.</p></div>
             </div>
-            <span asp-validation-for="Aprobado" class="text-danger"></span>
-        </div>
-
-        <div class="col-md-6">
-            <div class="form-check">
-                <input asp-for="Activo" class="form-check-input" />
-                <label asp-for="Activo" class="form-check-label"></label>
+            <div class="y-form-body">
+                <partial name="_Form" model="Model" />
             </div>
-        </div>
-
-        <div class="col-12">
-            <button type="submit" class="btn btn-dark">Guardar</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
-        </div>
+            <div class="y-form-footer">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary"><svg class="y-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2ZM7 3v7h10V3M7 21v-7h10v7" /></svg> Guardar</button>
+            </div>
+        </section>
     </form>
 </div>
 

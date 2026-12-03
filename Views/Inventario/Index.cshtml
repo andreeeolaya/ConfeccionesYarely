@@ -1,66 +1,368 @@
 ﻿@model IEnumerable<ConfeccionesYarely.Models.Material>
 
-<h1>Inventario</h1>
+@{
+    ViewData["Title"] = "Inventario";
 
-<div class="mb-3">
-    <a asp-action="Movimiento"
-       class="btn btn-primary">
-        Registrar movimiento
-    </a>
+    var materiales = Model.ToList();
 
-    <a asp-action="Kardex"
-       class="btn btn-info">
-        Ver Kardex
-    </a>
+    var cantidad = materiales.Count == 1
+        ? "1 registro"
+        : $"{materiales.Count} registros";
 
-    <a asp-action="Consumo"
-       class="btn btn-warning">
-        Registrar consumo
-    </a>
+    var disponibles = materiales.Count(m =>
+        m.StockActual > m.StockMinimo);
 
-    <a asp-action="StockMinimo"
-       class="btn btn-danger">
-        Stock mínimo
-    </a>
+    var stockBajo = materiales.Count(m =>
+        m.StockActual <= m.StockMinimo);
+}
+
+<div class="y-list-page">
+
+    <!-- ENCABEZADO -->
+
+    <div class="y-page-header">
+
+        <div>
+
+            <div class="y-eyebrow">Almacén</div>
+
+            <h1 class="y-page-title">Inventario</h1>
+
+            <p class="y-page-description">
+                Controla las existencias, movimientos y niveles
+                de stock de los materiales.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACCIONES DE INVENTARIO -->
+
+    <div class="y-filter-card">
+
+        <div class="y-inventory-actions">
+
+            <a asp-action="Movimiento"
+               class="btn btn-primary">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M12 5v14M5 12h14" />
+
+                </svg>
+
+                Registrar movimiento
+
+            </a>
+
+
+            <a asp-action="Kardex"
+               class="btn btn-outline-secondary">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <use href="#icon-orders"></use>
+
+                </svg>
+
+                Ver Kardex
+
+            </a>
+
+
+            <a asp-action="Consumo"
+               class="btn btn-outline-dark">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <use href="#icon-box"></use>
+
+                </svg>
+
+                Registrar consumo
+
+            </a>
+
+
+            <a asp-action="StockMinimo"
+               class="btn btn-outline-danger">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M12 3 2 21h20L12 3Z" />
+
+                    <path d="M12 9v5M12 17h.01" />
+
+                </svg>
+
+                Stock mínimo
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- INDICADORES -->
+
+    <div class="y-summary-grid">
+
+        <div class="y-summary-card">
+
+            <div class="y-summary-icon">
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <use href="#icon-box"></use>
+
+                </svg>
+
+            </div>
+
+            <span class="y-summary-label">
+
+                Materiales en inventario
+
+            </span>
+
+            <strong class="y-summary-value">
+
+                @materiales.Count
+
+            </strong>
+
+        </div>
+
+
+        <div class="y-summary-card">
+
+            <div class="y-summary-icon y-summary-icon-success">
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <circle cx="12" cy="12" r="9" />
+
+                    <path d="m8 12 3 3 5-6" />
+
+                </svg>
+
+            </div>
+
+            <span class="y-summary-label">
+
+                Stock disponible
+
+            </span>
+
+            <strong class="y-summary-value text-success">
+
+                @disponibles
+
+            </strong>
+
+        </div>
+
+
+        <div class="y-summary-card">
+
+            <div class="y-summary-icon y-summary-icon-danger">
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M12 3 2 21h20L12 3Z" />
+
+                    <path d="M12 9v5M12 17h.01" />
+
+                </svg>
+
+            </div>
+
+            <span class="y-summary-label">
+
+                Materiales con stock bajo
+
+            </span>
+
+            <strong class="y-summary-value @(stockBajo > 0 ? "text-danger" : "text-success")">
+
+                @stockBajo
+
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXISTENCIAS -->
+
+    <section class="y-table-card">
+
+        <div class="y-table-heading">
+
+            <h2>Existencias de materiales</h2>
+
+            <span class="y-record-count">
+
+                @cantidad
+
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle y-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Código</th>
+                        <th>Material</th>
+                        <th>Unidad</th>
+                        <th class="text-end">Stock actual</th>
+                        <th class="text-end">Stock mínimo</th>
+                        <th>Estado</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!materiales.Any())
+                    {
+                        <tr>
+
+                            <td colspan="6">
+
+                                <div class="y-empty-state">
+
+                                    <div class="y-empty-icon">
+
+                                        <svg viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <use href="#icon-box"></use>
+
+                                        </svg>
+
+                                    </div>
+
+                                    <strong>
+
+                                        No hay materiales en inventario
+
+                                    </strong>
+
+                                    <p>
+
+                                        Las existencias registradas
+                                        aparecerán en este listado.
+
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var m in materiales)
+                        {
+                            var tieneStockBajo =
+                                m.StockActual <= m.StockMinimo;
+
+                            <tr>
+
+                                <td class="y-table-id">
+
+                                    @m.Codigo
+
+                                </td>
+
+                                <td class="y-table-primary">
+
+                                    @m.Nombre
+
+                                </td>
+
+                                <td class="y-table-secondary">
+
+                                    @m.UnidadMedida
+
+                                </td>
+
+                                <td class="text-end y-table-money">
+
+                                    <strong class="@(tieneStockBajo
+                                            ? "text-danger"
+                                            : "text-success")">
+
+                                        @m.StockActual.ToString("0.##")
+
+                                    </strong>
+
+                                </td>
+
+                                <td class="text-end y-table-money y-table-secondary">
+
+                                    @m.StockMinimo.ToString("0.##")
+
+                                </td>
+
+                                <td>
+
+                                    @if (tieneStockBajo)
+                                    {
+                                        <span class="y-status y-status-danger">
+
+                                            Stock bajo
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="y-status y-status-success">
+
+                                            Disponible
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="y-table-footer">
+
+            Mostrando @cantidad.
+
+        </div>
+
+    </section>
+
 </div>
-
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Código</th>
-            <th>Material</th>
-            <th>Unidad</th>
-            <th>Stock actual</th>
-            <th>Stock mínimo</th>
-            <th>Estado</th>
-        </tr>
-    </thead>
-
-    <tbody>
-    @foreach (var m in Model)
-    {
-        <tr>
-            <td>@m.Codigo</td>
-            <td>@m.Nombre</td>
-            <td>@m.UnidadMedida</td>
-            <td>@m.StockActual</td>
-            <td>@m.StockMinimo</td>
-
-            <td>
-                @if (m.StockActual <= m.StockMinimo)
-                {
-                    <span class="badge bg-danger">
-                        Stock bajo
-                    </span>
-                }
-                else
-                {
-                    <span class="badge bg-success">
-                        Disponible
-                    </span>
-                }
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>

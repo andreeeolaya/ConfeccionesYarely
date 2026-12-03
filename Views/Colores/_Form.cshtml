@@ -1,0 +1,28 @@
+﻿@model ConfeccionesYarely.Models.Color
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-4">
+    <div class="col-md-6">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="CodigoHex" class="form-label">Código HEX</label>
+        <input asp-for="CodigoHex" class="form-control" placeholder="Ej. #111111 o #D1D5DB" />
+        <span asp-validation-for="CodigoHex" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="y-form-switch-card">
+            <div>
+                <label asp-for="Activo" class="form-check-label">Registro activo</label>
+                <p>Estado de disponibilidad del registro.</p>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="Activo" class="form-check-input" role="switch" />
+            </div>
+        </div>
+    </div>
+</div>

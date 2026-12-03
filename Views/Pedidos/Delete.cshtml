@@ -2,51 +2,232 @@
 
 @{
     ViewData["Title"] = "Eliminar pedido";
+
+    var saldo = Math.Max(
+        0m, Model.Total - Model.Adelanto);
 }
 
-<div class="container py-4">
-    <h2 class="mb-3">Eliminar pedido #@Model.Id</h2>
+<div class="y-form-page y-confirm-page">
 
-    <div class="alert alert-warning">
-        ¿Está seguro de que desea eliminar este pedido?
-        Esta acción no se puede deshacer.
-    </div>
+    <!-- ENCABEZADO -->
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Cliente</dt>
-                <dd class="col-sm-9">@(Model.Cliente?.Nombre ?? "-")</dd>
+    <div class="y-page-header">
 
-                <dt class="col-sm-3">Fecha de entrega</dt>
-                <dd class="col-sm-9">@Model.FechaEntrega.ToString("dd/MM/yyyy")</dd>
+        <div>
 
-                <dt class="col-sm-3">Estado</dt>
-                <dd class="col-sm-9">@Model.Estado</dd>
+            <div class="y-eyebrow">
+                Gestión comercial / Pedidos
+            </div>
 
-                <dt class="col-sm-3">Total</dt>
-                <dd class="col-sm-9">@Model.Total.ToString("0.00")</dd>
+            <h1 class="y-page-title">
+                Eliminar pedido #@Model.Id
+            </h1>
 
-                <dt class="col-sm-3">Total pagado</dt>
-                <dd class="col-sm-9">@Model.Adelanto.ToString("0.00")</dd>
+            <p class="y-page-description">
+                Revisa la información antes de confirmar
+                esta operación.
+            </p>
 
-                <dt class="col-sm-3">Saldo pendiente</dt>
-                <dd class="col-sm-9">@Math.Max(0m, Model.Total - Model.Adelanto).ToString("0.00")</dd>
-            </dl>
         </div>
+
+        <div class="y-page-actions">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary y-form-back">
+
+                <svg class="y-action-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M19 12H5m7-7-7 7 7 7" />
+
+                </svg>
+
+                Volver
+
+            </a>
+
+        </div>
+
     </div>
+
+
+    <!-- CONFIRMACIÓN -->
 
     <form asp-action="Delete" method="post">
+
         @Html.AntiForgeryToken()
 
         <input type="hidden" asp-for="Id" />
 
-        <button type="submit" class="btn btn-danger">
-            Confirmar eliminación
-        </button>
+        <section class="y-form-card">
 
-        <a asp-action="Index" class="btn btn-outline-secondary">
-            Cancelar
-        </a>
+            <div class="y-form-card-header">
+
+                <div class="y-form-card-icon y-form-card-icon-danger">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M3 6h18M8 6V3h8v3
+                        M5 6l1 15h12l1-15
+                        M10 10v7M14 10v7" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2>
+                        Confirmación de eliminación
+                    </h2>
+
+                    <p>
+                        Información del pedido seleccionado.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="y-form-body">
+
+                <div class="y-confirm-warning"
+                     role="alert">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M12 3 2 21h20L12 3Z" />
+
+                        <path d="M12 9v5M12 17h.01" />
+
+                    </svg>
+
+                    <div>
+
+                        <strong>
+                            Confirmar operación
+                        </strong>
+
+                        <p>
+                            ¿Está seguro de que desea eliminar
+                            este pedido? Esta acción no se puede
+                            deshacer.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DATOS DEL PEDIDO -->
+
+                <dl class="y-confirm-details">
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Cliente</dt>
+
+                        <dd>
+                            @(Model.Cliente?.Nombre ?? "-")
+                        </dd>
+
+                    </div>
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Fecha de entrega</dt>
+
+                        <dd>
+                            @Model.FechaEntrega.ToString("dd/MM/yyyy")
+                        </dd>
+
+                    </div>
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Estado</dt>
+
+                        <dd>
+                            <span class="y-status y-status-neutral">
+                                @Model.Estado
+                            </span>
+                        </dd>
+
+                    </div>
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Total</dt>
+
+                        <dd class="y-table-money">
+                            S/ @Model.Total.ToString("0.00")
+                        </dd>
+
+                    </div>
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Total pagado</dt>
+
+                        <dd class="y-table-money">
+                            S/ @Model.Adelanto.ToString("0.00")
+                        </dd>
+
+                    </div>
+
+                    <div class="y-confirm-detail">
+
+                        <dt>Saldo pendiente</dt>
+
+                        <dd class="y-table-money @(saldo > 0
+                            ? "text-danger"
+                            : "text-success")">
+
+                            S/ @saldo.ToString("0.00")
+
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+            </div>
+
+
+            <div class="y-form-footer">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger">
+
+                    <svg class="y-action-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M3 6h18M8 6V3h8v3
+                        M5 6l1 15h12l1-15
+                        M10 10v7M14 10v7" />
+
+                    </svg>
+
+                    Confirmar eliminación
+
+                </button>
+
+            </div>
+
+        </section>
+
     </form>
+
 </div>
